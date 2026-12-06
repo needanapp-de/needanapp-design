@@ -475,17 +475,24 @@ fun ThemeSettings.worldColors(isDark: Boolean): SurfaceColors? = if (isDark) act
 fun ThemeSettings.isMyzelDeviceWorld(isDark: Boolean): Boolean =
     design == DesignStyle.MYZEL && if (isDark) myzelDarkWorld == DarkWorld.GRAPHITE else myzelLightWorld == LightWorld.ALU
 
-/** The light worlds [style] offers, group by group ([WorldGroup]), its own first in theirs. */
-fun lightWorlds(style: DesignStyle): List<LightWorld> =
-    (LightWorld.entries.filter { it.style == style } + LightWorld.entries.filter { it.style == null }).inGroups { it.group }
+/**
+ * The light worlds [style] offers, group by group ([WorldGroup]), its own first in theirs; only those of [groups], by
+ * default the groups the app offers ([ThemeSettingsStore.worldGroups]).
+ */
+fun lightWorlds(style: DesignStyle, groups: Set<WorldGroup> = ThemeSettingsStore.worldGroups): List<LightWorld> =
+    (LightWorld.entries.filter { it.style == style } + LightWorld.entries.filter { it.style == null }).inGroups(groups) { it.group }
 
-/** The dark worlds [style] offers, group by group ([WorldGroup]); the Myzel style has its graphite first in its group. */
-fun darkWorlds(style: DesignStyle): List<DarkWorld> =
+/**
+ * The dark worlds [style] offers, group by group ([WorldGroup]); the Myzel style has its graphite first in its group.
+ * Only those of [groups], by default the groups the app offers ([ThemeSettingsStore.worldGroups]).
+ */
+fun darkWorlds(style: DesignStyle, groups: Set<WorldGroup> = ThemeSettingsStore.worldGroups): List<DarkWorld> =
     (if (style == DesignStyle.MYZEL) listOf(DarkWorld.GRAPHITE) + (DarkWorld.entries - DarkWorld.GRAPHITE) else DarkWorld.entries)
-        .inGroups { it.group }
+        .inGroups(groups) { it.group }
 
-/** These worlds in the order of their groups, each group in the order it had. */
-private fun <T> List<T>.inGroups(group: (T) -> WorldGroup): List<T> = WorldGroup.entries.flatMap { g -> filter { group(it) == g } }
+/** Those of these worlds that belong to [groups], in the order of the groups, each group in the order it had. */
+private fun <T> List<T>.inGroups(groups: Set<WorldGroup>, group: (T) -> WorldGroup): List<T> =
+    WorldGroup.entries.filter { it in groups }.flatMap { g -> filter { group(it) == g } }
 
 /** The accent of the chosen world when it brings one and the accent is set to "Standard"; otherwise null. */
 fun ThemeSettings.worldAccent(isDark: Boolean): WorldAccent? = worldColors(isDark)?.accent?.takeIf { accentSource == AccentSource.DEFAULT }

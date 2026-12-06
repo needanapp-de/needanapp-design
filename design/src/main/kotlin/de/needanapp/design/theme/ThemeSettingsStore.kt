@@ -136,10 +136,14 @@ class ThemeSettingsStore(context: Context) {
                 ?: defaults.savedColors,
             preset = enumValue(json.optString(Backup.PRESET), defaults.preset),
             paletteStyle = enumValue(json.optString(Backup.PALETTE_STYLE), defaults.paletteStyle).migrated(oldLook),
-            lightWorld = enumValue(json.optString(Backup.LIGHT_WORLD), defaults.lightWorld).migratedWorld(look, defaults.lightWorld),
-            darkWorld = enumValue(json.optString(Backup.DARK_WORLD), defaults.darkWorld).migratedWorld(look, defaults.darkWorld),
-            myzelLightWorld = enumValue(json.optString(Backup.MYZEL_LIGHT_WORLD), defaults.myzelLightWorld),
-            myzelDarkWorld = enumValue(json.optString(Backup.MYZEL_DARK_WORLD), defaults.myzelDarkWorld),
+            lightWorld = enumValue(json.optString(Backup.LIGHT_WORLD), defaults.lightWorld).migratedWorld(look, defaults.lightWorld)
+                .offered(defaults.lightWorld, DesignStyle.NEEDANAPP),
+            darkWorld = enumValue(json.optString(Backup.DARK_WORLD), defaults.darkWorld).migratedWorld(look, defaults.darkWorld)
+                .offered(defaults.darkWorld, DesignStyle.NEEDANAPP),
+            myzelLightWorld = enumValue(json.optString(Backup.MYZEL_LIGHT_WORLD), defaults.myzelLightWorld)
+                .offered(defaults.myzelLightWorld, DesignStyle.MYZEL),
+            myzelDarkWorld = enumValue(json.optString(Backup.MYZEL_DARK_WORLD), defaults.myzelDarkWorld)
+                .offered(defaults.myzelDarkWorld, DesignStyle.MYZEL),
             surfaceTint = json.optFloat(Backup.SURFACE_TINT, defaults.surfaceTint, 0f, NeedanappDefaults.MAX_SURFACE_TINT),
             backgroundGlow = json.optBoolean(Backup.BACKGROUND_GLOW, defaults.backgroundGlow).migratedGlow(look),
             cardBrightness = json.optFloat(Backup.CARD_BRIGHTNESS, defaults.cardBrightness, -NeedanappDefaults.MAX_CARD_BRIGHTNESS, NeedanappDefaults.MAX_CARD_BRIGHTNESS),
@@ -195,10 +199,12 @@ class ThemeSettingsStore(context: Context) {
             savedColors = this[Keys.SAVED_COLORS]?.split(',')?.mapNotNull { it.toIntOrNull()?.let(::Color) } ?: defaults.savedColors,
             preset = enumValue(this[Keys.PRESET], defaults.preset),
             paletteStyle = enumValue(this[Keys.PALETTE_STYLE], defaults.paletteStyle).migrated(oldLook),
-            lightWorld = enumValue(this[Keys.LIGHT_WORLD], defaults.lightWorld).migratedWorld(look, defaults.lightWorld),
-            darkWorld = enumValue(this[Keys.DARK_WORLD], defaults.darkWorld).migratedWorld(look, defaults.darkWorld),
-            myzelLightWorld = enumValue(this[Keys.MYZEL_LIGHT_WORLD], defaults.myzelLightWorld),
-            myzelDarkWorld = enumValue(this[Keys.MYZEL_DARK_WORLD], defaults.myzelDarkWorld),
+            lightWorld = enumValue(this[Keys.LIGHT_WORLD], defaults.lightWorld).migratedWorld(look, defaults.lightWorld)
+                .offered(defaults.lightWorld, DesignStyle.NEEDANAPP),
+            darkWorld = enumValue(this[Keys.DARK_WORLD], defaults.darkWorld).migratedWorld(look, defaults.darkWorld)
+                .offered(defaults.darkWorld, DesignStyle.NEEDANAPP),
+            myzelLightWorld = enumValue(this[Keys.MYZEL_LIGHT_WORLD], defaults.myzelLightWorld).offered(defaults.myzelLightWorld, DesignStyle.MYZEL),
+            myzelDarkWorld = enumValue(this[Keys.MYZEL_DARK_WORLD], defaults.myzelDarkWorld).offered(defaults.myzelDarkWorld, DesignStyle.MYZEL),
             surfaceTint = this[Keys.SURFACE_TINT] ?: defaults.surfaceTint,
             backgroundGlow = this[Keys.BACKGROUND_GLOW]?.migratedGlow(look) ?: defaults.backgroundGlow,
             cardBrightness = this[Keys.CARD_BRIGHTNESS] ?: defaults.cardBrightness,
@@ -253,9 +259,22 @@ class ThemeSettingsStore(context: Context) {
     private fun PaletteStyle.migrated(oldLook: Boolean) =
         if (oldLook && this == PaletteStyle.TONAL_SPOT) ThemeSettings().paletteStyle else this
 
-    /** The stored style; "DEVICE" is the name of the Myzel style before it came to the main line of the package. */
-    private fun designValue(name: String?): DesignStyle =
-        if (name == OLD_DEVICE_DESIGN) DesignStyle.MYZEL else enumValue(name, defaults.design)
+    /**
+     * The stored style, or the default one when the app doesn't offer it ([styles]); "DEVICE" is the name of the Myzel
+     * style before it came to the main line of the package.
+     */
+    private fun designValue(name: String?): DesignStyle {
+        val stored = if (name == OLD_DEVICE_DESIGN) DesignStyle.MYZEL else enumValue(name, defaults.design)
+        return stored.takeIf { it in styles } ?: defaults.design.takeIf { it in styles } ?: styles.firstOrNull() ?: stored
+    }
+
+    /** This light world when the app offers its group ([worldGroups]); otherwise [default] or the first one [style] offers. */
+    private fun LightWorld.offered(default: LightWorld, style: DesignStyle): LightWorld =
+        takeIf { it.group in worldGroups } ?: default.takeIf { it.group in worldGroups } ?: lightWorlds(style).firstOrNull() ?: this
+
+    /** This dark world when the app offers its group ([worldGroups]); otherwise [default] or the first one [style] offers. */
+    private fun DarkWorld.offered(default: DarkWorld, style: DesignStyle): DarkWorld =
+        takeIf { it.group in worldGroups } ?: default.takeIf { it.group in worldGroups } ?: darkWorlds(style).firstOrNull() ?: this
 
     private fun Float.migratedRadius(oldLook: Boolean) =
         if (oldLook && this == OLD_CORNER_RADIUS) NeedanappDefaults.CornerRadius else this
@@ -357,6 +376,22 @@ class ThemeSettingsStore(context: Context) {
          */
         @Volatile
         var defaults: ThemeSettings = ThemeSettings()
+
+        /**
+         * The groups of color worlds the app offers ([lightWorlds], [darkWorlds]); all of them unless the app narrows
+         * them. A stored or restored world outside them reads as the world of [defaults], or as the first offered one
+         * when that isn't offered either. Set it once in `Application.onCreate`, before the first read.
+         */
+        @Volatile
+        var worldGroups: Set<WorldGroup> = WorldGroup.entries.toSet()
+
+        /**
+         * The styles the app offers ([ThemeSettings.design]); all of them unless the app narrows them. A stored or
+         * restored style outside them reads as the style of [defaults], or as the first offered one. Set it once in
+         * `Application.onCreate`, before the first read; pass the same styles to the appearance settings.
+         */
+        @Volatile
+        var styles: Set<DesignStyle> = DesignStyle.entries.toSet()
 
         @Volatile
         private var cached: ThemeSettings? = null

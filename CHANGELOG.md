@@ -14,6 +14,17 @@ Geplant:
 - GitHub Actions bzw. Gitea-Actions: Build + Tests bei jedem Push
 - Weitere Bausteine: Toasts im eigenen Stil
 
+## [0.60.0] – 2026-12-06
+
+### Hinzugefügt
+
+- `ThemeSettingsStore.worldGroups`: Eine App legt fest, welche Gruppen von Farbwelten sie anbietet (Standard: alle).
+  `lightWorlds()`/`darkWorlds()` und damit die Auswahl in Darstellung und Einführung zeigen nur diese. Eine
+  gespeicherte oder aus einer Sicherung geholte Welt außerhalb davon wird zur Welt aus `defaults`, sonst zur ersten
+  angebotenen.
+- `ThemeSettingsStore.styles`: ebenso für die Stile (NeedAnApp, Myzel). Ein nicht angebotener Stil wird zum Stil aus
+  `defaults`. Apps ohne diese Einstellungen sehen alles wie bisher.
+
 ## [0.59.0] – 2026-12-06
 
 ### Hinzugefügt
