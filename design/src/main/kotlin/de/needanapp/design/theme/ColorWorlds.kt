@@ -31,7 +31,21 @@ data class SurfaceColors(
     val onPill: Color? = null,
     /** The width of the fine border around cards; the graphic worlds draw it firmer. */
     val lineWidth: Dp = 1.dp,
+    /**
+     * The chroma the symbols of kinds of things (file types, folders, categories) are muted to, at an even tone, so
+     * only the accent stands out ([DesignColors.symbolColor]); null = they keep their own colors. The calm worlds set it.
+     */
+    val symbolChroma: Float? = null,
 )
+
+/**
+ * The families the color worlds are offered in, each under its own heading: the [CALM] worlds of 0.59 with few, muted
+ * colors and soft contrasts, and the [EARLIER] ones from before.
+ */
+enum class WorldGroup(@StringRes val label: Int) {
+    CALM(R.string.nd_world_group_calm),
+    EARLIER(R.string.nd_world_group_earlier),
+}
 
 /**
  * The accent a color world brings along: the color itself and its container (the active pill entry), each with the
@@ -56,7 +70,12 @@ data class WorldAccent(
  * The color world of the light theme; [TINTED] = the surfaces tinted by the accent, the default before 0.30. A world
  * with a [style] is offered only in that style.
  */
-enum class LightWorld(@StringRes val label: Int, val colors: SurfaceColors?, val style: DesignStyle? = null) {
+enum class LightWorld(
+    @StringRes val label: Int,
+    val colors: SurfaceColors?,
+    val style: DesignStyle? = null,
+    val group: WorldGroup = WorldGroup.EARLIER,
+) {
     TINTED(R.string.nd_world_tinted, null),
 
     /** Cool light grey with white cards, like grouped lists on iOS; the default since 0.30. */
@@ -158,6 +177,92 @@ enum class LightWorld(@StringRes val label: Int, val colors: SurfaceColors?, val
         ),
     ),
 
+    // the calm worlds: one quiet accent, softly tinted surfaces, muted symbols
+    /** Cool white with a quiet steel blue. */
+    STEEL_BLUE(
+        R.string.nd_world_steel_blue,
+        SurfaceColors(
+            Color(0xFFF3F6FB), Color(0xFFFDFDFE), Color(0xFFFDFDFE), Color(0xFFDAE0E8), Color(0xFF1A2028), Color(0xFF5B6470),
+            WorldAccent(
+                Color(0xFF3262A9), Color(0xFFFFFFFF), Color(0xFFD8E8FF), Color(0xFF112D55),
+                selection = Color(0xFFDDEBFF), onSelection = Color(0xFF1A2028),
+                danger = Color(0xFFBD423A), onDanger = Color(0xFFFFFFFF),
+            ),
+            symbolChroma = 24f,
+        ),
+        group = WorldGroup.CALM,
+    ),
+    /** Sand white with burnt orange, close to the orange of the app icons. */
+    TERRACOTTA(
+        R.string.nd_world_terracotta,
+        SurfaceColors(
+            Color(0xFFFAF5EF), Color(0xFFFFFDFA), Color(0xFFFFFDFA), Color(0xFFE7DED5), Color(0xFF271D13), Color(0xFF6E6152),
+            WorldAccent(
+                Color(0xFFAB502A), Color(0xFFFFFFFF), Color(0xFFFFDED2), Color(0xFF4D1D07),
+                selection = Color(0xFFFEE3D9), onSelection = Color(0xFF271D13),
+                danger = Color(0xFFBD423A), onDanger = Color(0xFFFFFFFF),
+            ),
+            symbolChroma = 24f,
+        ),
+        group = WorldGroup.CALM,
+    ),
+    /** Linen with a hint of green and sage as the only accent. */
+    SAGE(
+        R.string.nd_world_sage,
+        SurfaceColors(
+            Color(0xFFF3F7F3), Color(0xFFFCFEFC), Color(0xFFFCFEFC), Color(0xFFDBE2DB), Color(0xFF1A221A), Color(0xFF5C675C),
+            WorldAccent(
+                Color(0xFF3E7050), Color(0xFFFFFFFF), Color(0xFFD2EFDB), Color(0xFF00381C),
+                selection = Color(0xFFD8F1DF), onSelection = Color(0xFF1A221A),
+                danger = Color(0xFFBD423A), onDanger = Color(0xFFFFFFFF),
+            ),
+            symbolChroma = 19f,
+        ),
+        group = WorldGroup.CALM,
+    ),
+    /** Mist white with a muted violet. */
+    LAVENDER(
+        R.string.nd_world_lavender,
+        SurfaceColors(
+            Color(0xFFF6F5FA), Color(0xFFFDFDFF), Color(0xFFFDFDFF), Color(0xFFE0DEE7), Color(0xFF201E27), Color(0xFF64616F),
+            WorldAccent(
+                Color(0xFF6453A7), Color(0xFFFFFFFF), Color(0xFFE5E3FF), Color(0xFF2E2553),
+                selection = Color(0xFFE9E6FF), onSelection = Color(0xFF201E27),
+                danger = Color(0xFFBD423A), onDanger = Color(0xFFFFFFFF),
+            ),
+            symbolChroma = 24f,
+        ),
+        group = WorldGroup.CALM,
+    ),
+    /** Only greys, black as the accent. */
+    CONCRETE(
+        R.string.nd_world_concrete,
+        SurfaceColors(
+            Color(0xFFF6F6F6), Color(0xFFFDFDFD), Color(0xFFFDFDFD), Color(0xFFDFDFDF), Color(0xFF1F1F1F), Color(0xFF636363),
+            WorldAccent(
+                Color(0xFF262626), Color(0xFFFFFFFF), Color(0xFFDEDEDE), Color(0xFF2E2E2E),
+                selection = Color(0xFFE3E3E3), onSelection = Color(0xFF1F1F1F),
+                danger = Color(0xFFBD423A), onDanger = Color(0xFFFFFFFF),
+            ),
+            symbolChroma = 0f,
+        ),
+        group = WorldGroup.CALM,
+    ),
+    /** Ice white with a deep petrol. */
+    PETROL(
+        R.string.nd_world_petrol,
+        SurfaceColors(
+            Color(0xFFF1F7F9), Color(0xFFFBFEFE), Color(0xFFFBFEFE), Color(0xFFD7E2E5), Color(0xFF152225), Color(0xFF55676B),
+            WorldAccent(
+                Color(0xFF02717A), Color(0xFFFFFFFF), Color(0xFFC8EFF3), Color(0xFF00353A),
+                selection = Color(0xFFD0F1F5), onSelection = Color(0xFF152225),
+                danger = Color(0xFFBD423A), onDanger = Color(0xFFFFFFFF),
+            ),
+            symbolChroma = 22f,
+        ),
+        group = WorldGroup.CALM,
+    ),
+
     /**
      * Brushed aluminium with lighter panels, the default of the Myzel style, which draws it with its own fixed colors
      * ([isMyzelDeviceWorld]).
@@ -170,7 +275,7 @@ enum class LightWorld(@StringRes val label: Int, val colors: SurfaceColors?, val
 }
 
 /** The color world of the dark theme; [TINTED] = the surfaces tinted by the accent, the default before 0.30. */
-enum class DarkWorld(@StringRes val label: Int, val colors: SurfaceColors?) {
+enum class DarkWorld(@StringRes val label: Int, val colors: SurfaceColors?, val group: WorldGroup = WorldGroup.EARLIER) {
     TINTED(R.string.nd_world_tinted, null),
 
     /**
@@ -272,6 +377,92 @@ enum class DarkWorld(@StringRes val label: Int, val colors: SurfaceColors?) {
             pill = Color(0xFF232A13), onPill = Color(0xFFFFFFFF),
         ),
     ),
+
+    // the calm worlds: grey instead of black, one quiet accent, muted symbols
+    /** Blue grey instead of black with a soft blue. */
+    STEEL_BLUE(
+        R.string.nd_world_steel_blue,
+        SurfaceColors(
+            Color(0xFF14171D), Color(0xFF1B2025), Color(0xFF23282F), Color(0xFF32373E), Color(0xFFE1E5EA), Color(0xFFA1A8B2),
+            WorldAccent(
+                Color(0xFF8FB9F7), Color(0xFF0D1624), Color(0xFF2D405D), Color(0xFFD7E6FC),
+                selection = Color(0xFF27364C), onSelection = Color(0xFFE1E5EA),
+                danger = Color(0xFFED8C84), onDanger = Color(0xFF22100F),
+            ),
+            symbolChroma = 24f,
+        ),
+        group = WorldGroup.CALM,
+    ),
+    /** Warm anthracite with an ember orange. */
+    TERRACOTTA(
+        R.string.nd_world_terracotta,
+        SurfaceColors(
+            Color(0xFF1C160F), Color(0xFF251E17), Color(0xFF2E261E), Color(0xFF3D352C), Color(0xFFE9E3DD), Color(0xFFB0A69A),
+            WorldAccent(
+                Color(0xFFEC9979), Color(0xFF22110B), Color(0xFF583628), Color(0xFFFADED3),
+                selection = Color(0xFF492E23), onSelection = Color(0xFFE9E3DD),
+                danger = Color(0xFFED8C84), onDanger = Color(0xFF22100F),
+            ),
+            symbolChroma = 24f,
+        ),
+        group = WorldGroup.CALM,
+    ),
+    /** Forest grey with a matt sage. */
+    SAGE(
+        R.string.nd_world_sage,
+        SurfaceColors(
+            Color(0xFF141914), Color(0xFF1C211B), Color(0xFF242A23), Color(0xFF323932), Color(0xFFE1E6E1), Color(0xFFA2AAA2),
+            WorldAccent(
+                Color(0xFF97CDA9), Color(0xFF0A1A10), Color(0xFF264833), Color(0xFFD3ECDB),
+                selection = Color(0xFF223C2B), onSelection = Color(0xFFE1E6E1),
+                danger = Color(0xFFED8C84), onDanger = Color(0xFF22100F),
+            ),
+            symbolChroma = 19f,
+        ),
+        group = WorldGroup.CALM,
+    ),
+    /** Plum grey with lilac. */
+    LAVENDER(
+        R.string.nd_world_lavender,
+        SurfaceColors(
+            Color(0xFF17161C), Color(0xFF201E25), Color(0xFF28262E), Color(0xFF37353E), Color(0xFFE5E4E9), Color(0xFFA8A6B1),
+            WorldAccent(
+                Color(0xFFB9B0F7), Color(0xFF161423), Color(0xFF3F3B5B), Color(0xFFE4E1FB),
+                selection = Color(0xFF35314B), onSelection = Color(0xFFE5E4E9),
+                danger = Color(0xFFED8C84), onDanger = Color(0xFF22100F),
+            ),
+            symbolChroma = 24f,
+        ),
+        group = WorldGroup.CALM,
+    ),
+    /** Neutral dark grey, white as the accent. */
+    CONCRETE(
+        R.string.nd_world_concrete,
+        SurfaceColors(
+            Color(0xFF171717), Color(0xFF1F1F1F), Color(0xFF282828), Color(0xFF373737), Color(0xFFE4E4E4), Color(0xFFA8A8A8),
+            WorldAccent(
+                Color(0xFFE8E8E8), Color(0xFF161616), Color(0xFF454545), Color(0xFFE4E4E4),
+                selection = Color(0xFF393939), onSelection = Color(0xFFE4E4E4),
+                danger = Color(0xFFED8C84), onDanger = Color(0xFF22100F),
+            ),
+            symbolChroma = 0f,
+        ),
+        group = WorldGroup.CALM,
+    ),
+    /** Deep sea with a light petrol. */
+    PETROL(
+        R.string.nd_world_petrol,
+        SurfaceColors(
+            Color(0xFF11191B), Color(0xFF182123), Color(0xFF202A2C), Color(0xFF2E393B), Color(0xFFDFE6E8), Color(0xFF9DAAAE),
+            WorldAccent(
+                Color(0xFF77CED8), Color(0xFF031A1C), Color(0xFF12484E), Color(0xFFCBECF0),
+                selection = Color(0xFF143C40), onSelection = Color(0xFFDFE6E8),
+                danger = Color(0xFFED8C84), onDanger = Color(0xFF22100F),
+            ),
+            symbolChroma = 22f,
+        ),
+        group = WorldGroup.CALM,
+    ),
 }
 
 /** The colors of the world [settings] choose for the light or dark theme; null = tinted by the accent. */
@@ -284,13 +475,17 @@ fun ThemeSettings.worldColors(isDark: Boolean): SurfaceColors? = if (isDark) act
 fun ThemeSettings.isMyzelDeviceWorld(isDark: Boolean): Boolean =
     design == DesignStyle.MYZEL && if (isDark) myzelDarkWorld == DarkWorld.GRAPHITE else myzelLightWorld == LightWorld.ALU
 
-/** The light worlds [style] offers, its own first. */
+/** The light worlds [style] offers, group by group ([WorldGroup]), its own first in theirs. */
 fun lightWorlds(style: DesignStyle): List<LightWorld> =
-    LightWorld.entries.filter { it.style == style } + LightWorld.entries.filter { it.style == null }
+    (LightWorld.entries.filter { it.style == style } + LightWorld.entries.filter { it.style == null }).inGroups { it.group }
 
-/** The dark worlds [style] offers; the Myzel style has its graphite first. */
+/** The dark worlds [style] offers, group by group ([WorldGroup]); the Myzel style has its graphite first in its group. */
 fun darkWorlds(style: DesignStyle): List<DarkWorld> =
-    if (style == DesignStyle.MYZEL) listOf(DarkWorld.GRAPHITE) + (DarkWorld.entries - DarkWorld.GRAPHITE) else DarkWorld.entries
+    (if (style == DesignStyle.MYZEL) listOf(DarkWorld.GRAPHITE) + (DarkWorld.entries - DarkWorld.GRAPHITE) else DarkWorld.entries)
+        .inGroups { it.group }
+
+/** These worlds in the order of their groups, each group in the order it had. */
+private fun <T> List<T>.inGroups(group: (T) -> WorldGroup): List<T> = WorldGroup.entries.flatMap { g -> filter { group(it) == g } }
 
 /** The accent of the chosen world when it brings one and the accent is set to "Standard"; otherwise null. */
 fun ThemeSettings.worldAccent(isDark: Boolean): WorldAccent? = worldColors(isDark)?.accent?.takeIf { accentSource == AccentSource.DEFAULT }

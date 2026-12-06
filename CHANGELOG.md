@@ -14,6 +14,21 @@ Geplant:
 - GitHub Actions bzw. Gitea-Actions: Build + Tests bei jedem Push
 - Weitere Bausteine: Toasts im eigenen Stil
 
+## [0.59.0] – 2026-12-06
+
+### Hinzugefügt
+
+- Sechs ruhige Farbwelten, je hell und dunkel: Stahlblau, Terrakotta, Salbei, Lavendel, Beton und Petrol. Sie haben
+  nur einen gedämpften Akzent, leicht getönte Flächen, weiche Kontraste und im Dunkeln Grau statt Schwarz. Löschen
+  bleibt rot.
+- `WorldGroup`: Die Auswahl zeigt die Farbwelten in Gruppen mit Überschrift: zuerst „Ruhig“ (die neuen), dann
+  „Bisherige“. `LightWorld.group`/`DarkWorld.group` geben die Gruppe an, `lightWorlds()`/`darkWorlds()` liefern
+  die Welten in dieser Reihenfolge.
+- `SurfaceColors.symbolChroma` und `DesignColors.symbolColor(color)`/`quietSymbols`: Farben, die für eine Art stehen
+  (Dateitypen, Ordner, Kategorien), dämpft eine ruhige Welt auf eine Farbstärke in gleichmäßiger Helligkeit.
+  Hell tragen sie weiße Schrift, dunkel dunkle. Die übrigen Welten lassen die Farben, wie sie sind. Das Beispiel zeigt
+  es an den Symbolen der Filter-Chips.
+
 ## [0.58.0] – 2026-11-13
 
 ### Hinzugefügt

@@ -10,8 +10,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.materialkolor.hct.Hct
 
 /**
  * Colors of the needanapp look that Material's [ColorScheme] doesn't name: the background with its glow of the accent
@@ -81,7 +83,24 @@ data class DesignColors(
     val tile: Color = aluKey,
     /** A button pressed in while its menu is open. */
     val pressed: Color = graphiteKey,
+    /** The chroma of the color world's muted symbols, see [symbolColor]; null = symbols keep their own colors. */
+    val symbolChroma: Float? = null,
 ) {
+    /** Whether the color world mutes the symbols of kinds of things ([symbolColor]), as the calm worlds do. */
+    val quietSymbols: Boolean get() = symbolChroma != null
+
+    /**
+     * [color] as the symbol of a kind of thing, e.g. a file type or a folder: as it is, or in a calm world muted to its
+     * chroma at an even tone, dark enough for white letters in the light theme and light enough for dark ones in the
+     * dark theme, so the kinds still differ by hue while only the accent stands out.
+     */
+    fun symbolColor(color: Color): Color {
+        val chroma = symbolChroma ?: return color
+        val hct = Hct.fromInt(color.toArgb())
+        val tone = if (isDark) DARK_SYMBOL_TONE else LIGHT_SYMBOL_TONE
+        return Color(Hct.from(hct.hue, minOf(hct.chroma, chroma.toDouble()), tone).toInt())
+    }
+
     /**
      * [background] as a vertical gradient over [height] in pixels, by default over the area it is drawn in. A bar at
      * the top of the screen passes the screen's height, so it continues the background seamlessly.
@@ -175,6 +194,7 @@ fun designColors(
         aluKeyBorder = scheme.outlineVariant,
         tile = tile,
         pressed = (if (isDark) scheme.surfaceContainerLow else scheme.surfaceContainerHighest).underText(),
+        symbolChroma = world?.symbolChroma,
     )
 }
 
@@ -337,6 +357,7 @@ internal fun myzelDesignColors(
     accent: WorldAccent? = null,
     signal: Color = accent?.color ?: scheme.primary,
     onSignal: Color = accent?.onColor ?: scheme.onPrimary,
+    symbolChroma: Float? = null,
 ): DesignColors {
     val card = scheme.surfaceContainer
     val readableOnSignal = onSignal.readableOn(signal)
@@ -375,6 +396,7 @@ internal fun myzelDesignColors(
             aluKey = scheme.surfaceContainerHighest,
             aluKeyBorder = scheme.outlineVariant,
             aluKeyEdge = Color.Black,
+            symbolChroma = symbolChroma,
         )
     } else {
         DesignColors(
@@ -406,6 +428,7 @@ internal fun myzelDesignColors(
             aluKey = scheme.surface,
             aluKeyBorder = if (deviceWorld) Device.AluKeyBorder else scheme.outlineVariant,
             aluKeyEdge = if (deviceWorld) Device.AluKeyEdge else scheme.outlineVariant.mixedWith(scheme.surface, MYZEL_KEY_EDGE_FADE),
+            symbolChroma = symbolChroma,
         )
     }
 }
@@ -448,6 +471,10 @@ private const val DISPLAY_LIT_LIFT = 0.15f
 private const val MYZEL_HINT_ALPHA = 170 / 255f
 private const val MYZEL_DARK_POSITIVE_DEPTH = 0.8f
 private const val MYZEL_KEY_EDGE_FADE = 0.4f
+
+// tone 47 carries white letters (4.7:1), tone 72 dark ones
+private const val LIGHT_SYMBOL_TONE = 47.0
+private const val DARK_SYMBOL_TONE = 72.0
 private val LedGreen = Color(0xFF3DDC97)
 private val LedRed = Color(0xFFFF453A)
 private val PositiveGreen = Color(0xFF2E7D32)

@@ -83,6 +83,14 @@
     <string name="nd_world_copper">Copper</string>
     <string name="nd_world_neon_pink">Neon Pink</string>
     <string name="nd_world_olive">Olive</string>
+    <string name="nd_world_group_calm">Calm</string>
+    <string name="nd_world_group_earlier">Earlier</string>
+    <string name="nd_world_steel_blue">Steel blue</string>
+    <string name="nd_world_terracotta">Terracotta</string>
+    <string name="nd_world_sage">Sage</string>
+    <string name="nd_world_lavender">Lavender</string>
+    <string name="nd_world_concrete">Concrete</string>
+    <string name="nd_world_petrol">Petrol</string>
     <string name="nd_section_accent">Accent color</string>
     <string name="nd_accent_source">Source</string>
     <string name="nd_accent_dynamic_summary">Taken from your wallpaper</string>

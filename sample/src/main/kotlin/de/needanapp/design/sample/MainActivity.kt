@@ -79,6 +79,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -94,6 +95,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -449,25 +451,36 @@ private fun ProgressDemo() {
     }
 }
 
-/** Filters as a line of chips that scrolls sideways, one of them chosen. */
+/**
+ * Filters as a line of chips that scrolls sideways, one of them chosen. Each kind has its own color, which a calm
+ * color world mutes ([de.needanapp.design.theme.DesignColors.symbolColor]).
+ */
 @Composable
 private fun ChipsDemo() {
     val kinds = listOf(
-        R.string.sample_chip_all to Icons.Outlined.Apps,
-        R.string.sample_chip_pictures to Icons.Outlined.Image,
-        R.string.sample_chip_videos to Icons.Outlined.Movie,
-        R.string.sample_chip_documents to Icons.Outlined.Description,
-        R.string.sample_chip_music to Icons.Outlined.MusicNote,
-        R.string.sample_chip_archives to Icons.Outlined.FolderZip,
+        Triple(R.string.sample_chip_all, Icons.Outlined.Apps, Color.Unspecified),
+        Triple(R.string.sample_chip_pictures, Icons.Outlined.Image, Color(0xFF00897B)),
+        Triple(R.string.sample_chip_videos, Icons.Outlined.Movie, Color(0xFFC2185B)),
+        Triple(R.string.sample_chip_documents, Icons.Outlined.Description, Color(0xFF1A62D6)),
+        Triple(R.string.sample_chip_music, Icons.Outlined.MusicNote, Color(0xFF7B1FA2)),
+        Triple(R.string.sample_chip_archives, Icons.Outlined.FolderZip, Color(0xFF795548)),
     )
     var chosen by remember { mutableIntStateOf(0) }
+    val design = LocalDesignColors.current
     ChipRow(kinds.indices.toList()) { index ->
-        val (label, icon) = kinds[index]
+        val (label, icon, color) = kinds[index]
         FilterChip(
             selected = chosen == index,
             onClick = { chosen = index },
             label = { Text(stringResource(label)) },
-            leadingIcon = { Icon(icon, contentDescription = null, modifier = Modifier.size(FilterChipDefaults.IconSize)) },
+            leadingIcon = {
+                Icon(
+                    icon,
+                    contentDescription = null,
+                    tint = if (color.isSpecified) design.symbolColor(color) else LocalContentColor.current,
+                    modifier = Modifier.size(FilterChipDefaults.IconSize),
+                )
+            },
         )
     }
 }

@@ -332,7 +332,7 @@ internal fun buildDesignColors(context: Context, settings: ThemeSettings, scheme
     if (settings.design == DesignStyle.MYZEL) {
         return myzelDesignColors(
             scheme, isDark, deviceWorld, accentGlow = glow, pureBlack = pureBlack, accent = accent,
-            signal = signal, onSignal = onSignal,
+            signal = signal, onSignal = onSignal, symbolChroma = settings.worldColors(isDark)?.symbolChroma,
         )
     }
     return designColors(

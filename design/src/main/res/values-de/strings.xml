@@ -83,6 +83,14 @@
     <string name="nd_world_copper">Kupfer</string>
     <string name="nd_world_neon_pink">Neon-Pink</string>
     <string name="nd_world_olive">Oliv</string>
+    <string name="nd_world_group_calm">Ruhig</string>
+    <string name="nd_world_group_earlier">Bisherige</string>
+    <string name="nd_world_steel_blue">Stahlblau</string>
+    <string name="nd_world_terracotta">Terrakotta</string>
+    <string name="nd_world_sage">Salbei</string>
+    <string name="nd_world_lavender">Lavendel</string>
+    <string name="nd_world_concrete">Beton</string>
+    <string name="nd_world_petrol">Petrol</string>
     <string name="nd_section_accent">Akzentfarbe</string>
     <string name="nd_accent_source">Quelle</string>
     <string name="nd_accent_dynamic_summary">Aus deinem Hintergrundbild übernommen</string>

@@ -77,6 +77,7 @@ import de.needanapp.design.theme.SurfaceColors
 import de.needanapp.design.theme.ThemeMode
 import de.needanapp.design.theme.ThemeSettings
 import de.needanapp.design.theme.ThemeSettingsStore
+import de.needanapp.design.theme.WorldGroup
 import de.needanapp.design.theme.accentPresets
 import de.needanapp.design.theme.activeDarkWorld
 import de.needanapp.design.theme.activeLightWorld
@@ -605,11 +606,14 @@ internal fun worldChoices(settings: ThemeSettings, isDark: Boolean, previews: Wo
     val darkWorlds = darkWorlds(style)
     val lightWorlds = lightWorlds(style)
     val labels = if (isDark) darkWorlds.map { it.label } else lightWorlds.map { it.label }
+    val groups = if (isDark) darkWorlds.map { it.group } else lightWorlds.map { it.group }
     // the Myzel style draws its graphite with the colors of a device
     val colors = if (isDark) darkWorlds.map { if (style == DesignStyle.MYZEL && it == DarkWorld.GRAPHITE) MyzelGraphite else it.colors } else lightWorlds.map { it.colors }
-    val choices = labels.zip(colors).map { (label, world) ->
+    val groupNames = WorldGroup.entries.associateWith { stringResource(it.label) }
+    val choices = labels.indices.map { i ->
+        val world = colors[i]
         val accent = world?.accent?.color?.takeIf { settings.accentSource == AccentSource.DEFAULT } ?: previews.accent(isDark)
-        WorldChoice(stringResource(label), world ?: previews.tinted(isDark), accent)
+        WorldChoice(stringResource(labels[i]), world ?: previews.tinted(isDark), accent, groupNames.getValue(groups[i]))
     }
     val selected = if (isDark) darkWorlds.indexOf(settings.activeDarkWorld) else lightWorlds.indexOf(settings.activeLightWorld)
     return choices to selected

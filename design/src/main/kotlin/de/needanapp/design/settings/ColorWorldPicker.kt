@@ -29,41 +29,59 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import de.needanapp.design.theme.LocalDesignColors
 import de.needanapp.design.theme.SurfaceColors
 
-/** One choosable color world: its name and the colors its preview shows, with the accent it would have. */
-internal class WorldChoice(val name: String, val colors: SurfaceColors, val accent: Color)
+/**
+ * One choosable color world: its name and the colors its preview shows, with the accent it would have, and the name of
+ * the group it is shown in ([de.needanapp.design.theme.WorldGroup]).
+ */
+internal class WorldChoice(val name: String, val colors: SurfaceColors, val accent: Color, val group: String = "")
 
 /**
- * The color worlds as small previews: background, a card with two lines of text and the accent. A tap chooses one; when
- * its theme is the one on screen, the whole app changes at once. [compact] tiles fill rows of their own without names
- * (TalkBack reads them), e.g. where an introduction has little room.
+ * The color worlds as small previews: background, a card with two lines of text and the accent, group by group under
+ * the group's name. A tap chooses one; when its theme is the one on screen, the whole app changes at once. [compact]
+ * tiles fill rows of their own without names (TalkBack reads them), e.g. where an introduction has little room.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ColorWorldPicker(choices: List<WorldChoice>, selected: Int, compact: Boolean = false, onSelect: (Int) -> Unit) {
-    if (compact) {
-        Column(verticalArrangement = Arrangement.spacedBy(COMPACT_GAP)) {
-            choices.chunked(COMPACT_COLUMNS).forEachIndexed { row, chunk ->
-                Row(horizontalArrangement = Arrangement.spacedBy(COMPACT_GAP)) {
-                    chunk.forEachIndexed { column, choice ->
-                        val index = row * COMPACT_COLUMNS + column
-                        WorldTile(choice, selected = index == selected, onClick = { onSelect(index) }, compact = true, modifier = Modifier.weight(1f))
+    // the index of each choice stays the one in [choices], whatever group it is shown in
+    val groups = choices.withIndex().groupBy { it.value.group }.values
+    Column(verticalArrangement = Arrangement.spacedBy(if (compact) COMPACT_GAP else GROUP_GAP)) {
+        groups.forEach { group ->
+            val name = group.first().value.group
+            if (name.isNotEmpty() && groups.size > 1) {
+                Text(
+                    name,
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = if (compact) 2.dp else 0.dp).semantics { heading() },
+                )
+            }
+            if (compact) {
+                Column(verticalArrangement = Arrangement.spacedBy(COMPACT_GAP)) {
+                    group.chunked(COMPACT_COLUMNS).forEach { chunk ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(COMPACT_GAP)) {
+                            chunk.forEach { (index, choice) ->
+                                WorldTile(choice, selected = index == selected, onClick = { onSelect(index) }, compact = true, modifier = Modifier.weight(1f))
+                            }
+                            // a shorter last row keeps the width of the tiles above
+                            repeat(COMPACT_COLUMNS - chunk.size) { Spacer(Modifier.weight(1f)) }
+                        }
                     }
-                    // a shorter last row keeps the width of the tiles above
-                    repeat(COMPACT_COLUMNS - chunk.size) { Spacer(Modifier.weight(1f)) }
+                }
+            } else {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    group.forEach { (index, choice) ->
+                        WorldTile(choice, selected = index == selected, onClick = { onSelect(index) })
+                    }
                 }
             }
-        }
-        return
-    }
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        choices.forEachIndexed { index, choice ->
-            WorldTile(choice, selected = index == selected, onClick = { onSelect(index) })
         }
     }
 }
@@ -118,4 +136,5 @@ private val TILE_WIDTH = 84.dp
 private val TILE_HEIGHT = 64.dp
 private val COMPACT_TILE_HEIGHT = 40.dp
 private val COMPACT_GAP = 8.dp
+private val GROUP_GAP = 12.dp
 private const val COMPACT_COLUMNS = 6
