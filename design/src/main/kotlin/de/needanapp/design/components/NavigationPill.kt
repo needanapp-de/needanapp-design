@@ -16,6 +16,7 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -108,6 +109,7 @@ import de.needanapp.design.myzel.NavigationPillWithToolbar as MyzelNavigationPil
 import de.needanapp.design.myzel.NavigationPill as MyzelNavigationPill
 import de.needanapp.design.myzel.NavigationPillWithMenu as MyzelNavigationPillWithMenu
 import de.needanapp.design.myzel.FloatingSurface as MyzelFloatingSurface
+import kotlin.math.abs
 
 /**
  * An entry of the [NavigationPill]; [label] is shown next to the icon when active and read by TalkBack, [badgeCount]
@@ -208,6 +210,7 @@ private val BarKeyHeight = 48.dp
 private val BarKeyPadding = 6.dp
 private val BarKeyMaxWidth = 64.dp
 private val CaptionShape = RoundedCornerShape(14.dp)
+private val SwipeStep = 40.dp
 
 /**
  * The floating navigation pill at the bottom center (Material 3 Expressive style): icons, the active one wider with its label on
@@ -220,6 +223,9 @@ private val CaptionShape = RoundedCornerShape(14.dp)
  *
  * [leadingBar] puts a button at the start that turns the pill into the bar of its actions (see [PillBar]); it shows
  * while [leadingAction] is null. Choosing an action, the cross, Back, another page or hiding the pill turn it back.
+ *
+ * With [swipeToSelect] a sideways swipe over the entries moves the choice along with the finger, entry by entry, as
+ * taps would; e.g. when a swipe over the content means something else (only in the NeedAnApp style).
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -234,6 +240,7 @@ fun NavigationPill(
     visible: Boolean = true,
     trailingMenu: PillMenu? = null,
     leadingBar: PillBar? = null,
+    swipeToSelect: Boolean = false,
 ) {
     val bar = leadingBar.takeIf { leadingAction == null }
     var barOpen by rememberSaveable { mutableStateOf(false) }
@@ -257,8 +264,16 @@ fun NavigationPill(
         )
     }
     val entries: @Composable (fold: () -> Unit) -> Unit = { fold ->
+        val swipe = if (swipeToSelect) {
+            Modifier.swipeToSelect(items.size, selectedIndex) {
+                fold()
+                onSelect(it)
+            }
+        } else {
+            Modifier
+        }
         Row(
-            modifier = Modifier.padding(PillPadding).selectableGroup(),
+            modifier = Modifier.padding(PillPadding).selectableGroup().then(swipe),
             horizontalArrangement = Arrangement.spacedBy(EntryGap),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -998,6 +1013,43 @@ private fun PillRow(
                         PillDivider()
                         PillActionButton(it)
                     }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * A sideways swipe over the entries chooses the next one in the direction of the finger each [SwipeStep], with a tick
+ * as a tap gives; the swipe doesn't end as a tap on the entry it started on.
+ */
+@Composable
+private fun Modifier.swipeToSelect(count: Int, selectedIndex: Int, onSelect: (Int) -> Unit): Modifier {
+    val haptics = LocalHapticFeedback.current
+    val current by rememberUpdatedState(selectedIndex)
+    val select by rememberUpdatedState(onSelect)
+    val step = with(LocalDensity.current) { SwipeStep.toPx() }
+    // right to left, the next entry lies to the left
+    val direction = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1 else 1
+    return pointerInput(count, step, direction) {
+        var index = 0
+        var travelled = 0f
+        detectHorizontalDragGestures(
+            onDragStart = {
+                index = current
+                travelled = 0f
+            },
+        ) { change, amount ->
+            change.consume()
+            travelled += amount * direction
+            while (abs(travelled) >= step) {
+                val towards = if (travelled > 0) 1 else -1
+                travelled -= towards * step
+                val next = (index + towards).coerceIn(0, count - 1)
+                if (next != index) {
+                    index = next
+                    haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
+                    select(next)
                 }
             }
         }

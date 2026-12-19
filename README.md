@@ -1,116 +1,117 @@
 # needanapp-design
 
-Design-Paket von needanapp.de für Android-Apps: Theme, Darstellungs-Einstellungen und Bausteine im
-Material-3-Expressive-Stil.
+Design package from needanapp.de for Android apps: theme, appearance settings and building blocks in the
+Material 3 Expressive style.
 Kotlin, Jetpack Compose, Material 3, **minSdk 31 (Android 12)**.
 
-Lizenz: [GPL-3.0](LICENSE) (nur Version 3), © 2026 myzel.dev; bis 0.33.0 Apache 2.0. Alles hier ist eigener Code,
-fremde Bibliotheken nur unter GPL-verträglichen Lizenzen (siehe unten).
+Licence: [GPL-3.0](LICENSE) (version 3 only), © 2026 myzel.dev; Apache 2.0 up to 0.33.0. Everything here is original code;
+third-party libraries are used only under GPL-compatible licences (see below).
 
-## Inhalt
+## Contents
 
-| Bereich | Was |
+| Area | What |
 |---|---|
-| `theme` | `NeedanappTheme` (Compose), `DesignStyle` (die Stile NeedAnApp und Myzel, siehe unten), `DesignFonts` + `DesignType` (Geist, Geist Mono und die Punktschrift Doto), `NeedanappViewTheme` + `Theme.Needanapp` (XML für Views), `ThemeSettings`, `ThemeSettingsStore` (DataStore), `DesignColors` (Farben des Kartenlooks), `contrastRatio`, `readsLight`, `readableOn` und `fadedOn` (Kontrast), Bewegungs-Kurven |
-| `settings` | `AppearanceSettings`: fertiger Bildschirm „Darstellung“ mit allen Theme-Einstellungen |
-| `components` | `AppScaffold` (Kopfzeile mit Blur, Suche), `SubScreen` (Unterseite mit Zurück-Pfeil), `NavigationPill` (eine Leiste mit 12-dp-Ecken, Knöpfe links/rechts darin; `trailingMenu` als Menüknopf, der nach oben aufklappt), `SelectionCard` (schwebende Auswahlkarte mit den Aktionen einer Karte), `FloatingItemCard` (schwebende Karte für einen Eintrag, z. B. im Bildbetrachter; Abstand darunter `FloatingItemCardDefaults.SpaceBelowContent`), `ItemCard` (Listeneintrag als Karte, klappt seine Aktionen auf), `PillDefaults` (Knopffarben und Ecken auf der Pille), `FloatingSurface` (schwebende Fläche, mit `SurfaceProgress` als ganzer Fortschrittsbalken), gruppierte Listen (`SettingsGroup`, `ListRow`, `SwitchRow`, `SliderRow`, `SegmentedRow`, `ContentRow`), `OptionsSheet`, `EmptyState`, `LoadingState`, `ColorPicker`, `ChipRow` (Chips seitlich scrollend), `TabChip` (Tab mit langem Druck); Fakten als Kacheln (`Detail`, `DetailTile` – auch antippbar, z. B. ein Ort –, `detailLines`, `StatusTile`, `CardSpacing`); aufklappbare Aktionskarte (`CardActionRow`, `CardActionGroups`, `CardTileGroups`, `SelectionMark`); Kacheln (`TileCard` und `TileGroup`, auch mit `TileCardAction` neben dem Titel, `TileGrid`, `ChoiceTile`, `ToggleTile`, `SwitchTile`, `ActionTile` – auch mit Füllstand und kompakt, verteilt mit `rememberCompactTileLines` –, `StepperTile`, `TextFieldTile`); `LoadingBar`, Material-Taste und Fortschritt in der Signalfarbe (`SignalButton`, `signalButtonColors`, `SignalCircularProgressIndicator`, `SignalLinearProgressIndicator`; Farben für Schalter, Regler und Kästchen `signalSwitchColors`, `signalSliderColors`, `signalCheckboxColors`), `TagPill` (auch mit LED), `Modifier.designCard`; Teile eines Geräts (`DeviceDisplay` – Anzeige mit Punktschrift, Detail und Punktreihe –, `Led`, `DotProgress`, `MonoLabel`, `DeviceKey` und `RoundKey` mit `KeyStyle`, `keyColors`, `Modifier.keyEdge`, `deviceSwitchColors`); ein schwebendes Menü (`FloatingKnob`, `FloatingMenuEntry` – auch mit Wert –, `FloatingMenuSwitch`, `FloatingMenuLabel`, `CountBadge`, `Modifier.pressedIn`). Veraltet seit 0.42.0 (funktionieren weiter): `SectionCard`, `StatusBand`, `LabeledRow`, `PillButton`, `ActionBar`, `DetailRow`, `SheetAction`, `ToolbarPill`, `SelectionPill`, `NavigationPillWithToolbar` |
-| `myzel` | intern: dieselben Bausteine im Stil Myzel; die öffentlichen schalten selbst dorthin um |
-| `sample` | Beispiel-App zum Ausprobieren aller Bausteine und Einstellungen |
+| `theme` | `NeedanappTheme` (Compose), `DesignStyle` (the NeedAnApp and Myzel styles, see below), `DesignFonts` + `DesignType` (Geist, Geist Mono and the dot-matrix font Doto), `NeedanappViewTheme` + `Theme.Needanapp` (XML for Views), `ThemeSettings`, `ThemeSettingsStore` (DataStore), `DesignColors` (colours of the card look), `contrastRatio`, `readsLight`, `readableOn` and `fadedOn` (contrast), motion curves |
+| `settings` | `AppearanceSettings`: ready-made “Appearance” screen with all theme settings |
+| `components` | `AppScaffold` (header with blur, search), `SubScreen` (sub-page with back arrow), `NavigationPill` (a single bar with 12 dp corners, buttons on the left/right inside it; `trailingMenu` as a menu button that opens upwards), `SelectionCard` (floating selection card with the actions of a card), `FloatingItemCard` (floating card for an item, e.g. in the image viewer; spacing below it `FloatingItemCardDefaults.SpaceBelowContent`), `ItemCard` (list item as a card that expands its actions), `PillDefaults` (button colours and corners on the pill), `FloatingSurface` (floating surface, with `SurfaceProgress` as a full-surface progress bar), grouped lists (`SettingsGroup`, `ListRow`, `SwitchRow`, `SliderRow`, `SegmentedRow`, `ContentRow`), `OptionsSheet`, `EmptyState`, `LoadingState`, `ColorPicker`, `ChipRow` (chips scrolling sideways), `TabChip` (tab with long press); facts as tiles (`Detail`, `DetailTile` – also tappable, e.g. a location –, `detailLines`, `StatusTile`, `CardSpacing`); expandable action card (`CardActionRow`, `CardActionGroups`, `CardTileGroups`, `SelectionMark`); tiles (`TileCard` and `TileGroup`, also with `TileCardAction` next to the title, `TileGrid`, `ChoiceTile`, `ToggleTile`, `SwitchTile`, `ActionTile` – also with fill level and compact, distributed with `rememberCompactTileLines` –, `StepperTile`, `TextFieldTile`); `LoadingBar`, Material button and progress in the signal colour (`SignalButton`, `signalButtonColors`, `SignalCircularProgressIndicator`, `SignalLinearProgressIndicator`; colours for switches, sliders and checkboxes `signalSwitchColors`, `signalSliderColors`, `signalCheckboxColors`), `TagPill` (also with LED), `Modifier.designCard`; parts of a device (`DeviceDisplay` – display with dot-matrix font, detail and row of dots –, `Led`, `DotProgress`, `MonoLabel`, `DeviceKey` and `RoundKey` with `KeyStyle`, `keyColors`, `Modifier.keyEdge`, `deviceSwitchColors`); a floating menu (`FloatingKnob`, `FloatingMenuEntry` – also with a value –, `FloatingMenuSwitch`, `FloatingMenuLabel`, `CountBadge`, `Modifier.pressedIn`). Deprecated since 0.42.0 (still working): `SectionCard`, `StatusBand`, `LabeledRow`, `PillButton`, `ActionBar`, `DetailRow`, `SheetAction`, `ToolbarPill`, `SelectionPill`, `NavigationPillWithToolbar` |
+| `myzel` | internal: the same building blocks in the Myzel style; the public ones switch to them on their own |
+| `sample` | sample app for trying out all building blocks and settings |
 
-### Stile
+### Styles
 
-Das Paket kennt zwei Stile (`ThemeSettings.design`, im Theme als `LocalDesignStyle`, abfragbar mit `isNeedanappDesign`
-und `isMyzelDesign`):
+The package knows two styles (`ThemeSettings.design`, in the theme as `LocalDesignStyle`, queryable with `isNeedanappDesign`
+and `isMyzelDesign`):
 
-- **NeedAnApp** (Standard aller Apps): der Kartenlook von needafile, unten beschrieben.
-- **Myzel**: das Aussehen eines Geräts – Aluminium (hell) und Graphit (dunkel), Tasten mit Kante, schwarze Anzeigen
-  mit Punktschrift, Pille und Menüs in Graphit, gesetzt in Geist. Ecken (22 dp) und Schrift sind fest. Alu und Graphit
-  nehmen die Signalfarbe, wie sie ist (Paletten-Stil ohne Wirkung); jede andere Farbwelt färbt auch im Stil Myzel die
-  Flächen, Pille, Menüs und Anzeigen bleiben dunkel. Der Stil hat eigene Farbwelten (`myzelLightWorld`,
-  `myzelDarkWorld`, Standard Alu/Graphit) und eigene Signalfarben (Orange, Gelb, Grün) als erste Vorlagen.
+- **NeedAnApp** (default for all apps): the card look of needafile, described below.
+- **Myzel**: the look of a device – aluminium (light) and graphite (dark), keys with an edge, black displays
+  with dot-matrix font, pill and menus in graphite, set in Geist. Corners (22 dp) and font are fixed. Aluminium and Graphite
+  take the signal colour as it is (palette style has no effect); any other colour world tints the surfaces in the Myzel
+  style too, while the pill, menus and displays stay dark. The style has its own colour worlds (`myzelLightWorld`,
+  `myzelDarkWorld`, default Aluminium/Graphite) and its own signal colours (Orange, Yellow, Green) as the first presets.
 
-Dieselben Bausteine zeichnen beide Stile; eine App muss dafür nichts ändern. Die Teile eines Geräts und das schwebende
-Menü stehen im Stil NeedAnApp als Vorrat bereit: Anzeigen sind dort dunkle Felder mit Schrift in der Akzentfarbe, Tasten Felder der
-Karte. Solange eine App sie nicht nutzt, sieht sie aus wie vorher. `NavigationPillWithMenu(myzelMenu = true)` zeigt im
-Stil NeedAnApp die Pille mit Logo, Trennlinie und dem Menü mit Anzeige und Werten.
+The same building blocks draw both styles; an app does not have to change anything for this. The device parts and the floating
+menu are also available in the NeedAnApp style, ready for use: there, displays are dark fields with text in the accent colour, and keys are fields of the
+card. As long as an app does not use them, it looks as before. `NavigationPillWithMenu(myzelMenu = true)` shows, in the
+NeedAnApp style, the pill with logo, divider and the menu with display and values.
 
-Eine App wählt ihren Stil über `ThemeSettingsStore.defaults` (siehe Einbinden) und bietet die Wahl mit
-`AppearanceSettings(styles = listOf(DesignStyle.MYZEL, DesignStyle.NEEDANAPP))` an; ohne `styles` gibt es keine Wahl.
+An app chooses its style via `ThemeSettingsStore.defaults` (see Integration) and offers the choice with
+`AppearanceSettings(styles = listOf(DesignStyle.MYZEL, DesignStyle.NEEDANAPP))`; without `styles` there is no choice.
 
-### Darstellungs-Einstellungen
+### Appearance settings
 
-- Stil NeedAnApp oder Myzel, nur bei Apps, die beide anbieten; im Stil Myzel ohne Kartenecken und eigene Schrift
-- Modus System / Hell / Dunkel, reines Schwarz (AMOLED), Helligkeit im Dunkelmodus (hellere Flächen und Karten)
-- Farbwelt je Modus: feste Grund-, Karten- und Textfarben (hell: Wolke (Standard), Papier, Nordschnee, Latte; dunkel:
-  Graphit, Nordnacht (Standard), Mitternacht, Gedimmt) oder Getönt (aus der Akzentfarbe); dazu kräftige Welten mit
-  eigener Akzentfarbe für „Standard“, hell und dunkel: Ozean (Petrol/Koralle), Aubergine (Pflaume/Pink), Senf
-  (Senfgelb/Tannengrün), Feuer (Gelb/Rot)
-- Akzentquelle: Standard (#3D63D8), Material You, eigene Farbe (Farbwähler, Hex, gespeicherte Farben),
-  Vorlagen (Saphir, Smaragd, Bernstein, Violett, Koralle, Petrol, Limette, Rosé, Schiefer)
-- Paletten-Stil: Tonal Spot, Neutral, Kräftig, Expressiv, Regenbogen, Obstsalat, Monochrom, Farbtreu (Standard), Inhalt
-- Flächen-Tönung (0–2), Farbverlauf im Hintergrund an/aus (Standard seit 0.28.0: aus), Kartenhelligkeit (−100 bis +100 %, Hintergrund bleibt)
-- Progressiver Blur, Transparenz der Pille (0–80 %), „Effekte reduzieren“ (schaltet Blur, Schatten und
-  Übergänge ab; die System-Einstellung „Animationen entfernen“ wird ebenfalls beachtet)
-- UI-Skalierung (85–115 %), Kartenecken (0–32 dp, Standard 14), eigene Schriftart (.ttf/.otf)
-- „Nur ein Abschnitt offen“: einklappbare Abschnitte als exklusive Akkordeons (Standard seit 0.27.0)
-- Sprache (System oder manuell, über Androids App-Sprachen), nur bei Apps mit mehr als einer Sprache
+- NeedAnApp or Myzel style, only for apps that offer both; in the Myzel style without card corners and custom font
+- Mode System / Light / Dark, pure black (AMOLED), brightness in dark mode (lighter surfaces and cards)
+- Colour world per mode: fixed base, card and text colours (light: Cloud (default), Paper, Nord Snow, Latte; dark:
+  Graphite, Nord Night (default), Midnight, Dimmed) or Tinted (from the accent colour); plus worlds with their own
+  accent colour for “Standard”, light and dark: Signal, Ultraviolet, Hi-Vis, Copper, Neon Pink, Olive and the calm
+  worlds Steel blue, Terracotta, Sage, Lavender, Concrete, Petrol. The worlds come in the groups “Calm” and
+  “Earlier”; an app picks the groups and styles it offers (`ThemeSettingsStore.worldGroups`, `styles`)
+- Accent source: Standard (#3D63D8), Material You, custom colour (colour picker, hex, saved colours),
+  presets (Sapphire, Emerald, Amber, Violet, Coral, Petrol, Lime, Rosé, Slate)
+- Palette style: Tonal Spot, Neutral, Vibrant, Expressive, Rainbow, Fruit Salad, Monochrome, Fidelity (default), Content
+- Surface tint (0–2), background gradient on/off (default since 0.28.0: off), card brightness (−100 to +100 %, background stays)
+- Progressive blur, pill transparency (0–80 %), “Reduce effects” (turns off blur, shadows and
+  transitions; the system setting “Remove animations” is respected as well)
+- UI scale (85–115 %), card corners (0–32 dp, default 14), custom font (.ttf/.otf)
+- “Only one section open”: collapsible sections as exclusive accordions (default since 0.27.0)
+- Language (system or manual, via Android's per-app languages), only for apps with more than one language
 
-### Kartenlook
+### Card look
 
-Seit 0.20 hat jede App dasselbe Aussehen, ohne Schalter: Flächen und Ränder sind etwas zur Hauptfarbe
-getönt, im Dunkeln zusätzlich ein Stück zu Schwarz gezogen, damit nichts grell wirkt. Der Hintergrund ist
-einfarbig; zuschaltbar ist ein Verlauf mit einem Schein der Hauptfarbe oben (bei reinem Schwarz bleibt er schwarz, mit
-Flächen-Tönung 0 ohne Schein). Inhalte stehen auf Karten mit feinem Rand und weichem Schatten (ohne bei
-„Effekte reduzieren“). Alle Farboptionen wirken weiter; der Look folgt Akzentfarbe, Palette, Hell/Dunkel und
-Tönung.
+Since 0.20 every app has the same look, without a switch: surfaces and borders are tinted slightly towards the main colour,
+and in the dark additionally pulled a little towards black, so that nothing looks glaring. The background is
+a single colour; a gradient with a glow of the main colour at the top can be switched on (with pure black it stays black, with
+surface tint 0 there is no glow). Content sits on cards with a fine border and a soft shadow (none with
+“Reduce effects”). All colour options keep working; the look follows accent colour, palette, light/dark and
+tint.
 
-- `NeedanappTheme` stellt die zusätzlichen Farben als `LocalDesignColors` bereit: Verlauf, Kartenfläche
-  und -rand, Hinweistext, Grün für einen guten Zustand, Leisten unten.
-- Alles bleibt lesbar, was Akzent, Farbwelt und Helligkeitsregler auch daraus machen: `buildColorScheme` und die
-  `DesignColors` schieben jede Schrift- und „on“-Farbe, die auf ihrer Fläche unter 4,5:1 bliebe, um so wenig Ton wie
-  nötig heller oder dunkler (`readableOn`); was schon liest, bleibt, wie es ist. Abgeschwächte Schrift (Hinweise,
-  Nebentexte) wird nur so weit durchsichtig, wie sie lesbar bleibt (`fadedOn`). `ContrastTest` prüft das für beide
-  Stile, alle Farbwelten, hell und dunkel, alle Akzente und die Enden der Regler.
-- Die Akzentfarbe hat zwei Töne: `colorScheme.primary` ist ihr Ton für Schrift und Symbole auf der Seite, ein helles
-  Signal-Orange wird dort also ein tieferes Orange. `LocalDesignColors.current.signal` (mit `onSignal`) ist die
-  Akzentfarbe, wie sie gewählt ist, für alles, was sie füllt oder leuchten lässt: Tasten, LEDs, Zähler, die Knöpfe
-  der Pille, Schalter und Fortschritt. Eigene Flächen in der Akzentfarbe nehmen `signal`, Schrift `primary`.
-  Material füllt `Button`, die Fortschrittsanzeigen, Schalter, Regler und Kästchen mit `primary`; Apps nehmen dafür
-  `SignalButton` (oder `colors = signalButtonColors()`), `SignalCircularProgressIndicator`,
-  `SignalLinearProgressIndicator` und geben `Switch`, `Slider` und `Checkbox` `colors = signalSwitchColors()`,
-  `signalSliderColors()` und `signalCheckboxColors()`. `FilledTonalButton`, `TextButton`, `OutlinedButton` und
-  `RadioButton` (nur Ring und Punkt) bleiben, wie Material sie färbt.
-- `AppScaffold` zeichnet den Verlauf selbst (`backgroundColor` ersetzt ihn); eigene Bildschirme nehmen
-  `Modifier.designBackground(LocalDesignColors.current)`. Eine Leiste oben, die nahtlos übergehen soll,
-  zeichnet `colors.backgroundBrush(höheDesFensters)`.
-- Maßgeblich ist der Stil von needafile: Fakten stehen als Kacheln in einer `TileCard` (`DetailTile`, mehrere mit
-  `detailLines`, zwei kurze teilen sich eine Zeile), ein Zustand als `StatusTile` darüber. Aktionen in einem Blatt sind
-  `ActionTile`s in einer `TileCard` (zwei nebeneinander, eine allein flach), ein Eintrag einer Liste ist eine
-  `ItemCard`, die beim Lang-Drücken oder über „Mehr“ ihre Aktionen aufklappt. Unterseiten wie Betrachter zeigen ihren
-  Eintrag in einer schwebenden `FloatingItemCard` statt einer Leiste mit ⋮. Chips sind 12 dp rund (Form `small`).
-  Dialoge (`ContentDialog`) lassen unten Platz für den Schatten einer Karte.
-- Gespeicherte Werte, die noch auf den alten Standards stehen (Tonal Spot, 20 dp), stellt der
-  `ThemeSettingsStore` einmalig auf die neuen um; was danach gewählt wird, bleibt.
+- `NeedanappTheme` provides the additional colours as `LocalDesignColors`: gradient, card surface
+  and border, hint text, green for a good state, bars at the bottom.
+- Everything stays readable, whatever accent, colour world and brightness slider make of it: `buildColorScheme` and the
+  `DesignColors` shift every text and “on” colour that would stay below 4.5:1 on its surface lighter or darker by as little
+  tone as necessary (`readableOn`); whatever already reads well stays as it is. Muted text (hints,
+  secondary text) becomes only as transparent as it can while staying readable (`fadedOn`). `ContrastTest` checks this for both
+  styles, all colour worlds, light and dark, all accents and the ends of the sliders.
+- The accent colour has two tones: `colorScheme.primary` is its tone for text and icons on the page, so a bright
+  signal orange becomes a deeper orange there. `LocalDesignColors.current.signal` (with `onSignal`) is the
+  accent colour as chosen, for everything it fills or lights up: keys, LEDs, counters, the buttons
+  of the pill, switches and progress. Your own surfaces in the accent colour take `signal`, text takes `primary`.
+  Material fills `Button`, the progress indicators, switches, sliders and checkboxes with `primary`; for these, apps use
+  `SignalButton` (or `colors = signalButtonColors()`), `SignalCircularProgressIndicator`,
+  `SignalLinearProgressIndicator` and give `Switch`, `Slider` and `Checkbox` `colors = signalSwitchColors()`,
+  `signalSliderColors()` and `signalCheckboxColors()`. `FilledTonalButton`, `TextButton`, `OutlinedButton` and
+  `RadioButton` (ring and dot only) stay as Material colours them.
+- `AppScaffold` draws the gradient itself (`backgroundColor` replaces it); your own screens use
+  `Modifier.designBackground(LocalDesignColors.current)`. A bar at the top that should blend in seamlessly
+  draws `colors.backgroundBrush(windowHeight)`.
+- needafile's style is the reference: facts sit as tiles in a `TileCard` (`DetailTile`, several with
+  `detailLines`, two short ones share a row), a state as a `StatusTile` above them. Actions in a sheet are
+  `ActionTile`s in a `TileCard` (two side by side, a single one flat), an item in a list is an
+  `ItemCard` that expands its actions on long press or via “More”. Sub-pages such as viewers show their
+  item in a floating `FloatingItemCard` instead of a bar with ⋮. Chips have 12 dp rounded corners (shape `small`).
+  Dialogs (`ContentDialog`) leave room at the bottom for the shadow of a card.
+- Saved values that are still on the old defaults (Tonal Spot, 20 dp) are switched to the new ones once by the
+  `ThemeSettingsStore`; whatever is chosen after that is kept.
 
-Die Einstellungen liegen im DataStore `needanapp_theme` der App. Einklappbare Abschnitte starten immer
-eingeklappt; nur der zuletzt geöffnete Abschnitt eines Bildschirms bleibt beim nächsten Besuch offen und wird dafür
-ebenfalls dort gespeichert. Einklappbare Abschnitte (`SettingsGroup` mit `id`, `sectionState` und `icon`) haben als
-Kopf eine Zeile wie die übrigen, mit Pfeil am Ende; aufgeklappt hängen ihre Zeilen darunter. Aufeinanderfolgende Gruppen
-mit `block = RowPosition.FIRST/MIDDLE/LAST` bilden einen Block ohne großen Zwischenraum.
+The settings are stored in the app's DataStore `needanapp_theme`. Collapsible sections always start
+collapsed; only the most recently opened section of a screen stays open on the next visit, and for that it is
+also stored there. Collapsible sections (`SettingsGroup` with `id`, `sectionState` and `icon`) have
+a row like the others as their header, with an arrow at the end; when expanded, their rows hang below it. Consecutive groups
+with `block = RowPosition.FIRST/MIDDLE/LAST` form one block without large gaps.
 
-## Einbinden
+## Integration
 
-Als **Gradle Composite Build**: Das Paket liegt im Ordner neben der App.
+As a **Gradle composite build**: the package sits in a folder next to the app.
 
 ```bash
 git clone https://github.com/needanapp-de/needanapp-design.git
 ```
 
-Jede veröffentlichte Version hat einen Tag (ab `v0.56.0`); eine App, die eine bestimmte Version braucht, holt sie mit
+Every published version has a tag (from `v0.56.0` on); an app that needs a specific version fetches it with
 `git clone --branch v<Version> …`.
 
 ```kotlin
-// settings.gradle.kts der App
+// the app's settings.gradle.kts
 includeBuild("../needanapp-design")
 ```
 
@@ -130,7 +131,7 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         val store = ThemeSettingsStore(this)
         setContent {
-            // gespeicherte Einstellungen abwarten statt kurz die Standardwerte zu zeigen
+            // wait for the saved settings instead of briefly showing the defaults
             val settings by store.settings.collectAsStateWithLifecycle(initialValue = store.cachedSettings)
             settings?.let { NeedanappTheme(it) { App(it) } }
         }
@@ -140,9 +141,9 @@ class MainActivity : AppCompatActivity() {
 class MyApplication : Application() {
     override fun onCreate() {
         super.onCreate()
-        // nur bei einer App mit eigenen Standards, z. B. dem Stil Myzel; vor dem ersten Lesen
+        // only for an app with its own defaults, e.g. the Myzel style; before the first read
         ThemeSettingsStore.defaults = ThemeSettings(design = DesignStyle.MYZEL)
-        // liest die Einstellungen schon beim Start, dann zeigt das erste Bild die App
+        // reads the settings right at startup, so the first frame already shows the app
         ThemeSettingsStore(this).preload()
     }
 }
@@ -158,19 +159,19 @@ fun App(settings: ThemeSettings) {
                 modifier = Modifier.align(Alignment.BottomCenter))
         },
     ) { padding ->
-        // Inhalt scrollt unter Kopfzeile und Pille: padding als contentPadding verwenden
+        // content scrolls under the header and the pill: use padding as contentPadding
     }
 }
 ```
 
-Der Darstellungs-Bildschirm ist ein einziger Aufruf:
+The appearance screen is a single call:
 `AppearanceSettings(settings, contentPadding = …)`.
 
-Die Sample-App (`sample/…/MainActivity.kt`) zeigt alle Bausteine im Zusammenspiel.
+The sample app (`sample/…/MainActivity.kt`) shows all building blocks working together.
 
-### Views (Übergangszeit)
+### Views (transition period)
 
-Noch nicht umgestellte Bildschirme bekommen dieselben Farben:
+Screens that have not been migrated yet get the same colours:
 
 ```xml
 <style name="AppTheme" parent="Theme.Needanapp" />
@@ -178,35 +179,35 @@ Noch nicht umgestellte Bildschirme bekommen dieselben Farben:
 
 ```kotlin
 override fun onCreate(savedInstanceState: Bundle?) {
-    NeedanappViewTheme.apply(this) // vor super.onCreate
+    NeedanappViewTheme.apply(this) // before super.onCreate
     super.onCreate(savedInstanceState)
 }
 ```
 
-## Sprachen
+## Languages
 
-Gepflegt werden nur **Englisch** (`values/`, Standard) und **Deutsch** (`values-de/`). Alle Texte liegen in
-String-Ressourcen mit dem Präfix `nd_`. Apps liefern per `androidResources.localeFilters += listOf("en", "de")`
-nur diese beiden Sprachen aus. Für die Sprachauswahl sollten sie `generateLocaleConfig = true` setzen
-(siehe `sample/build.gradle.kts`).
+Only **English** (`values/`, default) and **German** (`values-de/`) are maintained. All texts live in
+string resources with the prefix `nd_`. Apps ship only these two languages via `androidResources.localeFilters += listOf("en", "de")`.
+For language selection they should set `generateLocaleConfig = true`
+(see `sample/build.gradle.kts`).
 
-## Abhängigkeiten
+## Dependencies
 
-| Bibliothek | Lizenz | Zweck |
+| Library | Licence | Purpose |
 |---|---|---|
-| AndroidX, Compose, Material 3, Material Components | Apache 2.0 | Grundlage |
-| [MaterialKolor](https://github.com/jordond/MaterialKolor) | MIT | Farbschemata aus Akzentfarbe und Paletten-Stil |
-| [Haze](https://github.com/chrisbanes/haze) | Apache 2.0 | Hintergrund-Blur für Kopfzeile und Pille |
-| Schriften [Geist, Geist Mono](https://github.com/vercel/geist-font), [Doto](https://github.com/oliverlalan/Doto) | SIL OFL 1.1 ([fonts/](fonts)) | Stil Myzel: Text, Tasten, Anzeigen |
+| AndroidX, Compose, Material 3, Material Components | Apache 2.0 | Foundation |
+| [MaterialKolor](https://github.com/jordond/MaterialKolor) | MIT | Colour schemes from accent colour and palette style |
+| [Haze](https://github.com/chrisbanes/haze) | Apache 2.0 | Background blur for header and pill |
+| Fonts [Geist, Geist Mono](https://github.com/vercel/geist-font), [Doto](https://github.com/oliverlalan/Doto) | SIL OFL 1.1 ([fonts/](fonts)) | Myzel style: text, keys, displays |
 
-## Bauen
+## Building
 
-Voraussetzungen: JDK 17 oder neuer und das Android-SDK (Pfad in `local.properties` als `sdk.dir` oder in
+Requirements: JDK 17 or newer and the Android SDK (path in `local.properties` as `sdk.dir` or in
 `ANDROID_HOME`).
 
 ```bash
 ./gradlew :sample:assembleDebug
 ```
 
-Versionierung nach Semantic Versioning (`DESIGN_VERSION` in `gradle.properties`), Änderungen in
+Versioning follows Semantic Versioning (`DESIGN_VERSION` in `gradle.properties`), changes in
 [CHANGELOG.md](CHANGELOG.md).
