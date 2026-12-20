@@ -15,6 +15,28 @@ Planned:
 - GitHub Actions or Gitea Actions: build + tests on every push
 - More components: toasts in the package's own style
 
+## [0.62.0] – 2026-12-20
+
+### Added
+
+- `TabChipRow` with `TabChipRowState`: tabs as chips in a line that scrolls sideways. A band marks the selected chip
+  and slides over to the next one while the chips themselves stay as they are; the line scrolls the marked chip into
+  view. `TabChip`s inside it leave their fill to the band and change text and outline over smoothly. The state can
+  live longer than the line, so the band still slides when one page after another shows it.
+- `AppScaffold(titlePosition)`: where the title's page lies among its neighbours, e.g. its tab. When it changes, the
+  new title slides in from that side; while it stays the same, a new title blends in; null (the default) keeps the
+  instant change. A subtitle that changes alone changes in place.
+
+### Changed
+
+- `AppScaffold`: with a `headerBottom` row, the header stays opaque behind the title and nearly opaque and blurred
+  behind the row, so labels like tabs stay readable while the content scrolls right beneath them.
+
+### Fixed
+
+- `AppScaffold`: a tap on the header, e.g. on the title or between its chips, no longer reaches the content scrolled
+  beneath it.
+
 ## [0.61.0] – 2026-12-19
 
 ### Added

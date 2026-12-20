@@ -24,7 +24,16 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
@@ -50,17 +59,22 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import de.needanapp.design.R
 import de.needanapp.design.theme.LocalDesignColors
 import de.needanapp.design.theme.LocalDesignEffects
+import de.needanapp.design.theme.NeedanappMotion
 import de.needanapp.design.theme.designBackground
 import de.needanapp.design.theme.emphasizedSpec
 import dev.chrisbanes.haze.HazeInput
@@ -102,13 +116,16 @@ private val HeaderHeight = 64.dp
  * [onSearchSubmit] runs on the keyboard's search key. [headerBottom] adds a row below, e.g. a path. [bottomBar] is
  * drawn floating over the content, typically a [NavigationPill] that gets the [HazeState] for its blur. The content's
  * top padding follows the header's real height. [headerVisible] false slides the header away (full screen, e.g. a
- * picture); [backgroundColor] replaces the background gradient (e.g. black behind pictures).
+ * picture); [backgroundColor] replaces the background gradient (e.g. black behind pictures). [titlePosition] tells
+ * where the title's page lies among its neighbours, e.g. its tab: when it changes, the new title slides in from that
+ * side; while it stays the same, a new title blends in, and while it is null, a new title simply replaces the old one.
  */
 @Composable
 fun AppScaffold(
     title: String,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
+    titlePosition: Int? = null,
     navigationIcon: (@Composable () -> Unit)? = null,
     search: SearchState? = null,
     searchActions: @Composable RowScope.() -> Unit = {},
@@ -147,8 +164,8 @@ fun AppScaffold(
             ) {
                 Box {
                     Header(
-                        title, subtitle, statusBarHeight, hazeState, navigationIcon, search, searchActions, onSearchSubmit, actions,
-                        bottomRow = { headerBottom?.invoke() },
+                        HeaderTitle(title, subtitle, titlePosition), statusBarHeight, hazeState, navigationIcon, search, searchActions, onSearchSubmit, actions,
+                        bottomRow = headerBottom,
                         onHeightChanged = { measuredHeaderHeight = with(density) { it.toDp() } },
                     )
                 }
@@ -160,8 +177,7 @@ fun AppScaffold(
 
 @Composable
 private fun BoxScope.Header(
-    title: String,
-    subtitle: String?,
+    title: HeaderTitle,
     statusBarHeight: Dp,
     hazeState: HazeState,
     navigationIcon: (@Composable () -> Unit)?,
@@ -169,21 +185,27 @@ private fun BoxScope.Header(
     searchActions: @Composable RowScope.() -> Unit,
     onSearchSubmit: () -> Unit,
     actions: @Composable RowScope.() -> Unit,
-    bottomRow: @Composable () -> Unit,
+    bottomRow: (@Composable () -> Unit)?,
     onHeightChanged: (Int) -> Unit,
 ) {
     val effects = LocalDesignEffects.current
     // the top of the background gradient, so the header blends into it
     val background = LocalDesignColors.current.background.first()
-    // opaque behind status bar and title, fading out towards the content, so the text always stays readable
-    val fade = Brush.verticalGradient(0f to background, FADE_SOLID_UNTIL to background.copy(alpha = FADE_MID_ALPHA), 1f to Color.Transparent)
+    val titleBottom = with(LocalDensity.current) { (statusBarHeight + HeaderHeight).toPx() }
+    // opaque behind status bar and title, fading out towards the content, so the text always stays readable; a row
+    // below (e.g. tabs) stays nearly opaque and blurred, as the content scrolls right beneath its labels
+    val fade = if (bottomRow == null) {
+        Brush.verticalGradient(0f to background, FADE_SOLID_UNTIL to background.copy(alpha = FADE_MID_ALPHA), 1f to Color.Transparent)
+    } else {
+        Brush.verticalGradient(0f to background, 1f to background.copy(alpha = ROW_ALPHA), startY = titleBottom)
+    }
     val headerModifier = if (effects.blur) {
         Modifier.hazeBlur(
             HazeInput.Sources(hazeState),
             HazeBlurStyle {
                 blurRadius(20.dp)
                 backgroundColor(background)
-                progressive(HazeProgressive.verticalGradient(startIntensity = 1f, endIntensity = 0f))
+                progressive(HazeProgressive.verticalGradient(startIntensity = 1f, endIntensity = if (bottomRow == null) 0f else ROW_BLUR))
             },
         ).background(fade)
     } else {
@@ -191,7 +213,15 @@ private fun BoxScope.Header(
         Modifier.background(background)
     }
 
-    Box(Modifier.align(Alignment.TopCenter).fillMaxWidth().onSizeChanged { onHeightChanged(it.height) }.then(headerModifier)) {
+    Box(
+        Modifier
+            .align(Alignment.TopCenter)
+            .fillMaxWidth()
+            .onSizeChanged { onHeightChanged(it.height) }
+            // the header takes the touches on it, so none lands on the content scrolled beneath
+            .pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent() } }
+            .then(headerModifier),
+    ) {
         Column(Modifier.fillMaxWidth().padding(top = statusBarHeight)) {
             Row(
                 modifier = Modifier.fillMaxWidth().height(HeaderHeight).padding(horizontal = 4.dp),
@@ -202,23 +232,7 @@ private fun BoxScope.Header(
                     searchActions()
                 } else {
                     if (navigationIcon != null) navigationIcon() else Box(Modifier.padding(start = 12.dp))
-                    Column(Modifier.weight(1f).padding(horizontal = 4.dp)) {
-                        // long titles (e.g. file names) scroll through instead of being cut
-                        MarqueeText(
-                            title,
-                            style = MaterialTheme.typography.titleLarge,
-                            wrapWithoutMotion = false,
-                            modifier = Modifier.semantics { heading() },
-                        )
-                        if (!subtitle.isNullOrEmpty()) {
-                            MarqueeText(
-                                subtitle,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                wrapWithoutMotion = false,
-                            )
-                        }
-                    }
+                    TitleBlock(title, Modifier.weight(1f).padding(horizontal = 4.dp))
                     if (search != null) {
                         IconButton(onClick = { search.isActive = true }) {
                             Icon(Icons.Filled.Search, contentDescription = stringResource(R.string.nd_search))
@@ -227,10 +241,65 @@ private fun BoxScope.Header(
                     actions()
                 }
             }
-            bottomRow()
+            bottomRow?.invoke()
         }
     }
 }
+
+private data class HeaderTitle(val title: String, val subtitle: String?, val position: Int?)
+
+/** Title and subtitle; a new one slides in from the side its [HeaderTitle.position] lies on, see [AppScaffold]. */
+@Composable
+private fun TitleBlock(title: HeaderTitle, modifier: Modifier) {
+    val richMotion = LocalDesignEffects.current.richMotion
+    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    AnimatedContent(
+        targetState = title,
+        modifier = modifier,
+        contentAlignment = Alignment.CenterStart,
+        transitionSpec = {
+            val from = initialState.position
+            val to = targetState.position
+            val change = if (!richMotion || from == null || to == null) {
+                EnterTransition.None togetherWith ExitTransition.None
+            } else if (from == to) {
+                // another folder of the same page, e.g. one opened in it: the names blend into each other
+                fadeIn(tween(NeedanappMotion.SHORT_DURATION)) togetherWith fadeOut(tween(NeedanappMotion.SHORT_DURATION))
+            } else {
+                // the next page lies at the end, to the right unless the language runs from the right
+                val towards = (if (to > from) 1 else -1) * (if (isRtl) -1 else 1)
+                val slide = tween<IntOffset>(NeedanappMotion.MEDIUM_DURATION, easing = NeedanappMotion.EmphasizedDecelerate)
+                (slideInHorizontally(slide) { towards * it / TITLE_SLIDE } + fadeIn(tween(NeedanappMotion.MEDIUM_DURATION))) togetherWith
+                    (slideOutHorizontally(slide) { -towards * it / TITLE_SLIDE } + fadeOut(tween(NeedanappMotion.SHORT_DURATION)))
+            }
+            change using SizeTransform(clip = false) { _, _ -> snap() }
+        },
+        // a subtitle that changes alone, e.g. the free space once it is known, changes in place
+        contentKey = { it.title to it.position },
+        label = "title",
+    ) { shown ->
+        Column {
+            // long titles (e.g. file names) scroll through instead of being cut
+            MarqueeText(
+                shown.title,
+                style = MaterialTheme.typography.titleLarge,
+                wrapWithoutMotion = false,
+                modifier = Modifier.semantics { heading() },
+            )
+            if (!shown.subtitle.isNullOrEmpty()) {
+                MarqueeText(
+                    shown.subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    wrapWithoutMotion = false,
+                )
+            }
+        }
+    }
+}
+
+// how far a title slides, as a part of its width
+private const val TITLE_SLIDE = 3
 
 @Composable
 private fun RowScope.SearchField(search: SearchState, onSubmit: () -> Unit) {
@@ -268,3 +337,7 @@ fun headerPadding(): Dp = WindowInsets.statusBars.asPaddingValues().calculateTop
 
 private const val FADE_SOLID_UNTIL = 0.35f
 private const val FADE_MID_ALPHA = 0.85f
+
+// below a row under the title: how opaque the background still is and how strong the blur at the header's lower edge
+private const val ROW_ALPHA = 0.9f
+private const val ROW_BLUR = 0.7f
