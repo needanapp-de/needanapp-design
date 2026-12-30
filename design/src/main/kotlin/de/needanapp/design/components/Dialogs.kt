@@ -3,9 +3,13 @@ package de.needanapp.design.components
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.TextFieldBuffer
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
@@ -32,6 +36,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
@@ -47,7 +56,8 @@ import de.needanapp.design.theme.isMyzelDesign
 
 /**
  * A short question with a confirming and a cancelling key. [isDestructive] colors the dialog in the error color, e.g.
- * for deleting. [icon] tells what happens, e.g. a bin, and stands in the band at the top and on the confirming key.
+ * for deleting. [icon] tells what happens, e.g. a bin, and stands above the title and on the confirming key. [caption]
+ * says below the title what it is about, e.g. a file's name; [facts] are what helps to decide, e.g. how much is deleted.
  */
 @Composable
 fun ConfirmDialog(
@@ -59,22 +69,33 @@ fun ConfirmDialog(
     isDestructive: Boolean = false,
     dismissLabel: String = stringResource(R.string.nd_cancel),
     icon: ImageVector? = null,
+    caption: String? = null,
+    facts: List<DialogFact> = emptyList(),
 ) {
     if (isMyzelDesign) return MyzelConfirmDialog(
-        title = title, message = message, confirmLabel = confirmLabel, onConfirm = onConfirm, onDismiss = onDismiss,
+        title = title,
+        message = (listOfNotNull(caption, message) + facts.map { "${it.label}: ${it.value}" }).joinToString("\n").ifEmpty { null },
+        confirmLabel = confirmLabel, onConfirm = onConfirm, onDismiss = onDismiss,
         isDestructive = isDestructive, dismissLabel = dismissLabel,
     )
     val confirm = {
         onDismiss()
         onConfirm()
     }
-    DialogFrame(
+    SplitDialog(
         title = title,
         icon = icon ?: if (isDestructive) Icons.Outlined.WarningAmber else Icons.AutoMirrored.Outlined.HelpOutline,
         tone = if (isDestructive) DialogTone.DESTRUCTIVE else DialogTone.ACCENT,
         onDismiss = onDismiss,
         keys = listOf(cancelKey(dismissLabel, onDismiss), DialogKey(confirmLabel, icon ?: Icons.Filled.Check, confirm, isMain = true)),
-        content = message?.let { { Text(it) } },
+        caption = caption,
+        // beside facts the message goes below, across the dialog
+        note = message.takeIf { facts.isNotEmpty() },
+        content = when {
+            facts.isNotEmpty() -> { { DialogFacts(facts) } }
+            message != null -> { { Text(message) } }
+            else -> null
+        },
     )
 }
 
@@ -82,8 +103,9 @@ fun ConfirmDialog(
  * A dialog with its own [content], e.g. a small form or a list of details; the content scrolls when it gets long.
  * Unlike [ConfirmDialog], [onConfirm] does not close the dialog, so input can be checked first ([confirmEnabled]).
  * [extraLabel] adds a third key between cancelling and confirming, e.g. "Skip" besides "Overwrite" and "Cancel". A null
- * [dismissLabel] leaves out the cancelling key. [icon] stands in the band at the top, [confirmIcon] and [extraIcon] on
- * their keys.
+ * [dismissLabel] leaves out the cancelling key. [icon] stands above the title, [confirmIcon] and [extraIcon] on their
+ * keys. [caption] says below the title what it is about, [note] below the content what else to know. [wide] gives the
+ * content the dialog's whole width below the title, e.g. for a form of several fields.
  */
 @Composable
 fun ContentDialog(
@@ -99,14 +121,22 @@ fun ContentDialog(
     icon: ImageVector? = null,
     confirmIcon: ImageVector? = Icons.Filled.Check,
     extraIcon: ImageVector? = null,
+    caption: String? = null,
+    note: String? = null,
+    wide: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     if (isMyzelDesign) return MyzelContentDialog(
         title = title, confirmLabel = confirmLabel, onConfirm = onConfirm, onDismiss = onDismiss,
         confirmEnabled = confirmEnabled, isDestructive = isDestructive, dismissLabel = dismissLabel,
-        extraLabel = extraLabel, onExtra = onExtra, icon = icon, content = content,
+        extraLabel = extraLabel, onExtra = onExtra, icon = icon,
+        content = {
+            caption?.let { Text(it, Modifier.padding(bottom = 8.dp)) }
+            content()
+            note?.let { Text(it, Modifier.padding(top = 8.dp)) }
+        },
     )
-    DialogFrame(
+    SplitDialog(
         title = title,
         icon = icon,
         tone = if (isDestructive) DialogTone.DESTRUCTIVE else DialogTone.ACCENT,
@@ -116,13 +146,16 @@ fun ContentDialog(
             extraLabel?.let { DialogKey(it, extraIcon, onExtra) },
             DialogKey(confirmLabel, confirmIcon, onConfirm, isMain = true, enabled = confirmEnabled),
         ),
+        caption = caption,
+        note = note,
+        wide = wide,
         content = content,
     )
 }
 
 /**
- * Tells something and only needs an OK, e.g. a license text, in a quiet band with [icon]. Long [message]s scroll inside
- * the dialog; [confirmLabel] defaults to "OK".
+ * Tells something and only needs an OK, e.g. a license text, with [icon] in quiet colors. Long [message]s take the whole
+ * width and scroll inside the dialog; [confirmLabel] defaults to "OK".
  */
 @Composable
 fun InfoDialog(
@@ -135,18 +168,19 @@ fun InfoDialog(
     if (isMyzelDesign) return MyzelInfoDialog(
         title = title, message = message, onDismiss = onDismiss, confirmLabel = confirmLabel,
     )
-    DialogFrame(
+    SplitDialog(
         title = title,
         icon = icon,
         tone = DialogTone.QUIET,
         onDismiss = onDismiss,
         keys = listOf(DialogKey(confirmLabel, Icons.Filled.Check, onDismiss, isMain = true)),
+        wide = message.length > LONG_MESSAGE,
         content = { Text(message) },
     )
 }
 
 /**
- * A dialog without keys while something is under way, e.g. a vault that opens, with [icon] in its band; its owner
+ * A dialog without keys while something is under way, e.g. a vault that opens, with [icon] above its title; its owner
  * closes it when the work is done. Tapping beside it calls [onDismiss], which may well do nothing.
  */
 @Composable
@@ -167,13 +201,39 @@ fun BusyDialog(
         )
         return
     }
-    DialogFrame(title = title, icon = icon, tone = DialogTone.ACCENT, onDismiss = onDismiss, keys = emptyList(), content = content)
+    SplitDialog(title = title, icon = icon, tone = DialogTone.ACCENT, onDismiss = onDismiss, keys = emptyList(), content = content)
+}
+
+/**
+ * How far a file on its way got, e.g. one being downloaded to open it: [title] with [icon] in a band at the top, the
+ * [content] and a single key [cancelLabel] that stops it, in the middle of the screen.
+ */
+@Composable
+fun ProgressDialog(
+    title: String,
+    cancelLabel: String,
+    onCancel: () -> Unit,
+    icon: ImageVector? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    if (isMyzelDesign) return MyzelContentDialog(
+        title = title, confirmLabel = cancelLabel, onConfirm = onCancel, onDismiss = onCancel, dismissLabel = null, icon = icon, content = content,
+    )
+    DialogFrame(
+        title = title,
+        icon = icon,
+        tone = DialogTone.ACCENT,
+        onDismiss = onCancel,
+        keys = listOf(DialogKey(cancelLabel, Icons.Rounded.Close, onCancel, isMain = true)),
+        content = content,
+    )
 }
 
 /**
  * Asks for one line of text, e.g. a name. [validate] returns an error message for invalid input, which keeps the
  * confirming key disabled. With [selectUntil] only the start of [initialValue] is selected, e.g. a file name without
- * its extension. [icon] tells what the text is for, e.g. a new folder.
+ * its extension. [icon] tells what the text is for, e.g. a new folder, [caption] what it is about; [facts] are told
+ * about the text as it is typed, e.g. its length. A long text wraps, so all of it shows.
  */
 @Composable
 fun TextInputDialog(
@@ -186,6 +246,8 @@ fun TextInputDialog(
     validate: (String) -> String? = { null },
     selectUntil: Int = initialValue.length,
     icon: ImageVector = Icons.Outlined.Edit,
+    caption: String? = null,
+    facts: @Composable (String) -> List<DialogFact> = { emptyList() },
 ) {
     if (isMyzelDesign) return MyzelTextInputDialog(
         title = title, label = label, initialValue = initialValue, confirmLabel = confirmLabel, onConfirm = onConfirm,
@@ -205,7 +267,7 @@ fun TextInputDialog(
         }
     }
 
-    DialogFrame(
+    SplitDialog(
         title = title,
         icon = icon,
         tone = DialogTone.ACCENT,
@@ -214,23 +276,50 @@ fun TextInputDialog(
             cancelKey(stringResource(R.string.nd_cancel), onDismiss),
             DialogKey(confirmLabel, Icons.Filled.Check, ::confirm, isMain = true, enabled = canConfirm),
         ),
+        caption = caption,
         content = {
             // a held delete key takes one character after the other, slowly
             SteadyDeleteInput {
                 OutlinedTextField(
                     state = state,
                     label = { Text(label) },
-                    lineLimits = TextFieldLineLimits.SingleLine,
+                    lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = MAX_INPUT_LINES),
+                    inputTransformation = OneLine,
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 12.dp),
+                    shape = RoundedCornerShape(14.dp),
                     isError = error != null && text.isNotEmpty(),
                     supportingText = error?.takeIf { text.isNotEmpty() }?.let { { Text(it) } },
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                     onKeyboardAction = { confirm() },
-                    modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .focusRequester(focusRequester)
+                        // the enter key of a keyboard confirms, it would start a new line otherwise
+                        .onPreviewKeyEvent { event ->
+                            val isEnter = event.key == Key.Enter || event.key == Key.NumPadEnter
+                            if (isEnter && event.type == KeyEventType.KeyDown) confirm()
+                            isEnter
+                        },
                 )
             }
+            val told = facts(text)
+            if (told.isNotEmpty()) DialogFacts(told, Modifier.padding(top = 6.dp))
         },
     )
 }
+
+/** Keeps a text that wraps on one line all the same: line breaks, e.g. in pasted text, turn into spaces. */
+private object OneLine : InputTransformation {
+    override fun TextFieldBuffer.transformInput() {
+        if (asCharSequence().none { it == '\n' || it == '\r' }) return
+        for (index in 0 until length) if (charAt(index) == '\n' || charAt(index) == '\r') replace(index, index + 1, " ")
+    }
+}
+
+private const val MAX_INPUT_LINES = 5
+
+/** From this length on a message takes the dialog's whole width. */
+private const val LONG_MESSAGE = 220
 
 private fun cancelKey(label: String, onDismiss: () -> Unit) = DialogKey(label, Icons.Rounded.Close, onDismiss)
 

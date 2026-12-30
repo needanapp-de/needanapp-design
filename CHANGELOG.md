@@ -15,6 +15,22 @@ Planned:
 - GitHub Actions or Gitea Actions: build + tests on every push
 - More components: toasts in the package's own style
 
+## [0.63.0] – 2026-12-30
+
+### Added
+
+- `DialogFacts`, `DialogCode` and `DialogOptions`: facts as lines, a fingerprint, and a choice of answers with what each
+  leads to, for the content of dialogs.
+- `ConfirmDialog(caption, facts)`, `ContentDialog(caption, note, wide)` and `TextInputDialog(caption, facts)`.
+- `ProgressDialog`: how far a file on its way got, in the frame dialogs had before.
+
+### Changed
+
+- Dialogs are a card at the bottom of the screen, split in two: at the start what it is about, at the end the facts,
+  the form or the choice, below both two large keys. Long titles, narrow windows, large fonts and `wide` content put
+  the title above instead. The Myzel style keeps its dialogs.
+- `TextInputDialog` wraps a long text instead of scrolling it sideways.
+
 ## [0.62.0] – 2026-12-20
 
 ### Added

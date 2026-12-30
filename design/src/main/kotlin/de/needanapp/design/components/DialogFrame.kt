@@ -57,7 +57,7 @@ internal class DialogKey(
 )
 
 /**
- * The frame of the needanapp dialogs: at the top a band in the dialog's [tone] with [icon] and [title], below it the
+ * The frame of a [ProgressDialog], the other dialogs have [SplitDialog]: at the top a band in the dialog's [tone] with [icon] and [title], below it the
  * [content], at the bottom the [keys], which share the whole width between them, separated by fine lines; of two or
  * more keys the main one is filled. Labels are never cut short: keys that don't fit side by side leave out their
  * symbols, and if that is not enough either, they lie one above the other. The content scrolls when it gets long; a
