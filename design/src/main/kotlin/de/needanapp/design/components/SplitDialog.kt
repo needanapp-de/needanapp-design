@@ -28,6 +28,8 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -140,7 +142,7 @@ fun <T> DialogOptions(options: List<DialogOption<T>>, selected: T, onSelect: (T)
 /**
  * The frame of the needanapp dialogs: a card at the bottom, in reach of the thumb and above the keyboard, split in two.
  * At the start what it is about, [icon] in the dialog's [tone], [title] and [caption]; at the end the [content]; below
- * both the [note] and the [keys]. Where the title's longest word or the content would get too little room (narrow
+ * both the [note], with a warning sign if it [isWarning], and the [keys]. Where the title's longest word or the content would get too little room (narrow
  * window, large font) and for [wide] content such as a long form, the title goes above the content instead. Everything
  * but the keys scrolls when it gets long. A tap beside the card calls [onDismiss].
  */
@@ -154,6 +156,7 @@ internal fun SplitDialog(
     caption: String? = null,
     note: String? = null,
     wide: Boolean = false,
+    isWarning: Boolean = false,
     content: (@Composable ColumnScope.() -> Unit)?,
 ) {
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
@@ -161,7 +164,7 @@ internal fun SplitDialog(
             // the card may lie anywhere in the full window, so taps beside it are ours to notice
             Box(Modifier.fillMaxSize().pointerInput(onDismiss) { detectTapGestures { onDismiss() } })
             SplitCard(
-                title, icon, tone, keys, caption, note, wide, content,
+                title, icon, tone, keys, caption, note, wide, isWarning, content,
                 Modifier
                     .align(Alignment.BottomCenter)
                     .windowInsetsPadding(WindowInsets.safeDrawing)
@@ -184,6 +187,7 @@ private fun SplitCard(
     caption: String?,
     note: String?,
     wide: Boolean,
+    isWarning: Boolean,
     content: (@Composable ColumnScope.() -> Unit)?,
     modifier: Modifier,
 ) {
@@ -233,7 +237,10 @@ private fun SplitCard(
                     }
                 }
                 if (note != null) {
-                    Text(note, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant, modifier = Modifier.padding(top = 12.dp))
+                    Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        if (isWarning) Icon(Icons.Outlined.WarningAmber, contentDescription = null, tint = colors.error, modifier = Modifier.size(18.dp))
+                        Text(note, style = MaterialTheme.typography.bodySmall, color = if (isWarning) colors.onSurface else colors.onSurfaceVariant)
+                    }
                 }
             }
             if (keys.isNotEmpty()) {

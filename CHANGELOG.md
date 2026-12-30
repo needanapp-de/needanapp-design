@@ -15,6 +15,16 @@ Planned:
 - GitHub Actions or Gitea Actions: build + tests on every push
 - More components: toasts in the package's own style
 
+## [0.64.0] – 2026-12-30
+
+### Added
+
+- `DialogTextField`: the text field of the dialogs on its own, with text before and after that can't be edited, e.g. a
+  file's extension.
+- `DialogSwitch`, `DialogTools` and `DialogChips`: a switch between a few options, keys that open something inside a
+  dialog, and chips that add or change something with one tap.
+- `ContentDialog(isWarning)`: a warning sign before the note.
+
 ## [0.63.0] – 2026-12-30
 
 ### Added

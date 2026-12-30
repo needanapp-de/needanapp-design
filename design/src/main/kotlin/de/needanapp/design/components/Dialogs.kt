@@ -3,14 +3,7 @@ package de.needanapp.design.components
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.input.InputTransformation
-import androidx.compose.foundation.text.input.TextFieldBuffer
-import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.HelpOutline
@@ -23,7 +16,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.pulltorefresh.pullToRefresh
@@ -36,14 +28,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.input.key.type
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import de.needanapp.design.R
@@ -105,7 +92,8 @@ fun ConfirmDialog(
  * [extraLabel] adds a third key between cancelling and confirming, e.g. "Skip" besides "Overwrite" and "Cancel". A null
  * [dismissLabel] leaves out the cancelling key. [icon] stands above the title, [confirmIcon] and [extraIcon] on their
  * keys. [caption] says below the title what it is about, [note] below the content what else to know. [wide] gives the
- * content the dialog's whole width below the title, e.g. for a form of several fields.
+ * content the dialog's whole width below the title, e.g. for a form of several fields. [isWarning] puts a warning sign
+ * before the [note].
  */
 @Composable
 fun ContentDialog(
@@ -124,6 +112,7 @@ fun ContentDialog(
     caption: String? = null,
     note: String? = null,
     wide: Boolean = false,
+    isWarning: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     if (isMyzelDesign) return MyzelContentDialog(
@@ -149,6 +138,7 @@ fun ContentDialog(
         caption = caption,
         note = note,
         wide = wide,
+        isWarning = isWarning,
         content = content,
     )
 }
@@ -260,10 +250,12 @@ fun TextInputDialog(
     val focusRequester = remember { FocusRequester() }
     LaunchedEffect(Unit) { focusRequester.requestFocus() }
 
+    // reads the text when it runs: one kept from an earlier composition would confirm an old text
     fun confirm() {
-        if (canConfirm) {
+        val current = state.text.toString()
+        if (current.isNotBlank() && validate(current) == null) {
             onDismiss()
-            onConfirm(text.trim())
+            onConfirm(current.trim())
         }
     }
 
@@ -278,45 +270,18 @@ fun TextInputDialog(
         ),
         caption = caption,
         content = {
-            // a held delete key takes one character after the other, slowly
-            SteadyDeleteInput {
-                OutlinedTextField(
-                    state = state,
-                    label = { Text(label) },
-                    lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = MAX_INPUT_LINES),
-                    inputTransformation = OneLine,
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 12.dp),
-                    shape = RoundedCornerShape(14.dp),
-                    isError = error != null && text.isNotEmpty(),
-                    supportingText = error?.takeIf { text.isNotEmpty() }?.let { { Text(it) } },
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                    onKeyboardAction = { confirm() },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .focusRequester(focusRequester)
-                        // the enter key of a keyboard confirms, it would start a new line otherwise
-                        .onPreviewKeyEvent { event ->
-                            val isEnter = event.key == Key.Enter || event.key == Key.NumPadEnter
-                            if (isEnter && event.type == KeyEventType.KeyDown) confirm()
-                            isEnter
-                        },
-                )
-            }
+            DialogTextField(
+                state = state,
+                label = label,
+                onDone = ::confirm,
+                modifier = Modifier.focusRequester(focusRequester),
+                error = error?.takeIf { text.isNotEmpty() },
+            )
             val told = facts(text)
             if (told.isNotEmpty()) DialogFacts(told, Modifier.padding(top = 6.dp))
         },
     )
 }
-
-/** Keeps a text that wraps on one line all the same: line breaks, e.g. in pasted text, turn into spaces. */
-private object OneLine : InputTransformation {
-    override fun TextFieldBuffer.transformInput() {
-        if (asCharSequence().none { it == '\n' || it == '\r' }) return
-        for (index in 0 until length) if (charAt(index) == '\n' || charAt(index) == '\r') replace(index, index + 1, " ")
-    }
-}
-
-private const val MAX_INPUT_LINES = 5
 
 /** From this length on a message takes the dialog's whole width. */
 private const val LONG_MESSAGE = 220
